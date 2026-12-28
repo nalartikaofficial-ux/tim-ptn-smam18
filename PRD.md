@@ -1,0 +1,131 @@
+# PRD — TIM PTN Decision Support System (`tim-ptn`)
+
+Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasan, perbaikan kode, dan verifikasi kualitas aplikasi `tim-ptn` SMA Muhammadiyah 18 Jakarta.
+
+---
+
+## 1. Identitas & Branding
+
+- **Nama Sekolah:** SMA Muhammadiyah 18 Jakarta
+- **Tagline Resmi:** `"School of Champions"`
+- **Alamat Resmi (Seragam di Seluruh Halaman & Kop Surat):**
+  `Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`
+  - Ganti seluruh varian alamat lama/berbeda (termasuk `Jl. Cipulir I No.15, Kebayoran Lama, Jakarta Selatan` pada footer `app/page.tsx`).
+  - Pada kop surat laporan cetak, gunakan alamat inti yang seragam dengan format resmi yang konsisten.
+- **Logo Resmi:**
+  - Wajib menggunakan `/logo.png` dari folder `public/`.
+  - Tidak boleh ada teks placeholder `"M18"` pada UI di halaman mana pun (termasuk mengganti teks `... M18` pada `app/mandiri/report/page.tsx`). Gunakan `"SMA Muhammadiyah 18 Jakarta"` atau `"SMAM 18"` bila perlu bentuk singkat.
+- **Metadata Aplikasi (`app/layout.tsx`):**
+  - Sesuaikan `lang="id"`, `title`, dan `description` agar mencerminkan identitas `TIM PTN — SMA Muhammadiyah 18 Jakarta` (tidak lagi `"Create Next App"`).
+
+---
+
+## 2. Standar Form & Input (`/snbp`, `/snbt`, `/mandiri`)
+
+- **State Awal Bersih:**
+  - Seluruh form dimulai dalam kondisi bersih tanpa data dummy bawaan (nama siswa kosong, kelas kosong, skor/nilai kosong atau `0` sesuai tipe input).
+  - Jangan mengisi otomatis nama siswa contoh, kelas contoh, atau skor contoh saat halaman pertama kali dibuka.
+  - Catatan/target default dievaluasi agar tetap konsisten sebagai pilihan kosong/netral atau dipilih eksplisit oleh pengguna bila diperlukan sesuai arah implementasi.
+- **Huruf Kapital Otomatis:**
+  - Setiap input **nama siswa** dan **kelas** wajib otomatis diubah ke huruf kapital menggunakan `.toUpperCase()` pada handler `onChange`, tetap konsisten dengan class CSS `uppercase`, dan dinormalisasi `.toUpperCase()` saat dikirim ke `localStorage` maupun dimuat di halaman laporan.
+- **Tombol Simulasi / Contoh Data:**
+  - Setiap modul wajib tetap menyediakan tombol **"Contoh Data / Simulasi"** untuk keperluan demo dan pengujian:
+    - `/snbp`: *Simulasi Nilai Rapor*
+    - `/snbt`: *Muat Data Contoh*
+    - `/mandiri`: *Contoh Data*
+- **Keamanan Kalkulasi (`NaN` & Division-by-Zero Guard):**
+  - Tidak boleh ada hasil `NaN`, `Infinity`, atau pembagian dengan nol ketika input kosong, belum lengkap, atau bernilai `0`.
+  - Rata-rata nilai harus memvalidasi jumlah pembagi (`count > 0`) sebelum membagi; nilai kosong dikonversi aman ke `0` untuk komputasi numerik dan ditampilkan ramah pengguna (`"-"` atau `"0"`).
+
+---
+
+## 3. Rumus Baku per Modul
+
+### 3.1 Modul `/snbp`
+- **Komponen Nilai:**
+  - Rata-rata nilai rapor Semester 1–5 (`grandAvgRapor`) dihitung dari mapel yang terisi nilai valid (> 0).
+  - Konversi rapor skala `0–100` ke skala baku IRT `200–800`:
+    $$
+    \text{raporIRT} = \begin{cases}
+    \text{round}\!\left(200 + \dfrac{\text{grandAvgRapor}}{100} \times 600\right), & \text{jika } \text{grandAvgRapor} > 0 \\
+    0, & \text{lainnya}
+    \end{cases}
+    $$
+  - Modal Akademik SNBP gabungan seimbang **50% Rapor IRT + 50% Skor TKA IRT**:
+    $$
+    \text{modalAkademikSNBP} = \text{round}(0.5 \times \text{skorTKA} + 0.5 \times \text{raporIRT})
+    $$
+- **Rasionalisasi:**
+  - Peluang dihitung dari `modalAkademikSNBP` terhadap `passingGrade`, **daya tampung**, dan **keketatan** program studi (dengan guard ketika `peminat === 0` atau `modalAkademikSNBP === 0`).
+
+### 3.2 Modul `/snbt`
+- **Skor Proyeksi (Weighted Moving Average):**
+  - Rata-rata 7 subtes dihitung per gelombang Try Out (`avgTO1`, `avgTO2`, `avgTO3`).
+  - Bobot proyeksi hari-H (**50% TO 3 + 30% TO 2 + 20% TO 1**):
+    $$
+    \text{weightedScore} = \text{round}(0.5 \times \text{avgTO3} + 0.3 \times \text{avgTO2} + 0.2 \times \text{avgTO1})
+    $$
+- **Metrik Diagnostik:**
+  - **Delta kenaikan:** `deltaTotal = avgTO3 - avgTO1` (dan delta per subtes `vals[2] - vals[0]`).
+  - **Laju belajar:** `velocity = round(deltaTotal / 2)`.
+  - **Identifikasi subtes terkuat** (skor TO 3 tertinggi) dan **subtes bottleneck** (skor TO 3 terendah).
+  - **Peluang kelulusan** dihitung terhadap `passingGrade` dan keketatan prodi (mengembalikan `0` saat `weightedScore === 0`).
+
+### 3.3 Modul `/mandiri`
+- **Mode Seleksi Mandiri PTN:**
+  - **70% modal akademik** + bonus **prestasi**, **tahfidz**, dan **portofolio**:
+    $$
+    \text{baseScore} = 0.7 \times \text{modalAkademikPTN}
+    $$
+    $$
+    \text{totalBonus} = \text{bobotPrestasi} + \text{bobotTahfidz} + \text{bobotPortofolio}
+    $$
+    $$
+    \text{finalScore} = \text{baseScore} + \text{totalBonus}
+    $$
+  - Peluang kelulusan diturunkan dari `finalScore` (mengembalikan `0` saat `modalAkademikPTN <= 0`).
+- **Mode Sekolah Kedinasan (BKN — SKD CAT):**
+  - Berlaku **aturan gugur mutlak** per subtes dan total:
+    - **TWK** ≥ `65` (maks. `150`)
+    - **TIU** ≥ `80` (maks. `175`)
+    - **TKP** ≥ `166` (maks. `225`)
+    - **Total SKD** ≥ `311` (maks. `550`)
+  - Status **Lulus Ambang Batas** hanya terpenuhi jika **keempat** syarat di atas terpenuhi secara bersamaan (`totalSKD > 0 && passTWK && passTIU && passTKP && passTotal`).
+
+---
+
+## 4. Standar Laporan Cetak PDF A4 (`/snbp/report`, `/snbt/report`, `/mandiri/report`)
+
+- **Kop Surat & Pengaturan Cetak:**
+  - Menampilkan kop surat resmi SMA Muhammadiyah 18 Jakarta dengan logo `/logo.png` dan alamat resmi yang seragam (`Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`).
+  - CSS `@media print` bersih dengan konfigurasi `@page { size: A4 portrait; margin: 8mm; }`.
+  - Seluruh elemen navigasi/aksi menggunakan class `.no-print` dan disembunyikan saat cetak (`display: none !important`).
+  - Warna latar belakang/grafis wajib tetap tercetak (`-webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;`).
+  - Border/latar elemen `<input>` dibersihkan saat cetak agar menyerupai dokumen resmi.
+- **Identitas Siswa Editable:**
+  - Nama siswa dan kelas tampil dalam **huruf kapital** dan dapat diedit langsung di halaman laporan sebelum dicetak (`.toUpperCase()`).
+- **Blok Tanda Tangan 3 Kolom Editable Sebelum Cetak:**
+  1. **Siswa Peserta Asesmen** — nama siswa kapital (tersinkronisasi dengan `namaSiswaEdit`) dan kelas.
+  2. **Konselor Pendamping — TIM PTN SMAM 18 Jakarta** — default nama editable: `Fadhillah Umar, S.Pd.`.
+  3. **Mengetahui, Kepala SMA Muhammadiyah 18 Jakarta** — default nama editable: `Achmad Saifudin, S.Pd.`, disertai keterangan/NBM yang tetap dapat diedit atau disesuaikan sebelum cetak.
+
+---
+
+## 5. Batasan Teknis (Out of Scope)
+
+- **Struktur Data:** Jangan mengubah skema maupun isi `data/database_snbt.json`.
+- **Persistensi Lintas Halaman:** Pertahankan mekanisme penyimpanan `localStorage` dengan key yang sudah ada:
+  - `m18_snbp_report_data`
+  - `m18_snbt_report_data`
+  - `m18_mandiri_report_data`
+- Tidak menambahkan backend/database eksternal atau mengganti alur routing Next.js yang sudah berjalan.
+
+---
+
+## 6. Checklist Temuan Awal untuk Penyelarasan
+
+- [x] **Alamat seragam:** Samakan alamat pada footer `app/page.tsx` dan kop surat ketiga halaman laporan ke `Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`.
+- [x] **Hapus sisa teks `"M18"` di UI:** Ganti `KLAUSUL AKADEMIK TIM PTN & KONSELING KEDINASAN M18` pada `app/mandiri/report/page.tsx`.
+- [x] **Metadata `app/layout.tsx`:** Ganti judul/deskripsi default `"Create Next App"` dan `lang="en"`.
+- [x] **Keterangan/NBM Kepala Sekolah editable:** Pastikan baris keterangan/NBM di kolom tanda tangan ke-3 pada ketiga halaman laporan dapat diedit langsung sebelum cetak.
+- [x] **Audit nilai default & guard `NaN`:** Verifikasi state awal bersih serta proteksi pembagian nol pada perhitungan rata-rata dan tabel laporan (termasuk baris mapel yang sebagian atau seluruhnya bernilai `0` di `/snbp/report`).
