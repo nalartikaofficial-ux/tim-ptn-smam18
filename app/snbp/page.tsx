@@ -167,24 +167,24 @@ const getPeluangBadgeStyle = (peluang: number) => {
   if (peluang >= 65) {
     return {
       label: "Realistis",
-      text: "#1D6F5A",
-      bg: "#EAF5F1",
-      border: "#A7D7C5",
+      text: "#1F5E4B",
+      bg: "#EDF5F2",
+      border: "#C6DDD4",
     };
   }
   if (peluang >= 40) {
     return {
       label: "Moderat",
-      text: "#A16207",
-      bg: "#FEF6E0",
-      border: "#F3D37A",
+      text: "#935E11",
+      bg: "#FAF3E6",
+      border: "#E7D4AF",
     };
   }
   return {
     label: "Sangat Ketat",
-    text: "#9F1239",
-    bg: "#FDF2F4",
-    border: "#F2B6C4",
+    text: "#842537",
+    bg: "#F9EEF0",
+    border: "#E3C5CB",
   };
 };
 
@@ -560,7 +560,7 @@ export default function ModulSNBPPage() {
       return (
         <span
           className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
-          style={{ backgroundColor: "#EAF5F1", color: "#1D6F5A" }}
+          style={{ backgroundColor: "#EDF5F2", color: "#1F5E4B" }}
         >
           <TrendingUp className="w-3 h-3" />
           Naik (+{analisis.trenDelta.toFixed(1)})
@@ -571,7 +571,7 @@ export default function ModulSNBPPage() {
       return (
         <span
           className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
-          style={{ backgroundColor: "#FDF2F4", color: "#9F1239" }}
+          style={{ backgroundColor: "#F9EEF0", color: "#842537" }}
         >
           <TrendingDown className="w-3 h-3" />
           Turun ({analisis.trenDelta.toFixed(1)})
@@ -601,16 +601,16 @@ export default function ModulSNBPPage() {
       <div
         className="p-4 rounded-2xl border space-y-3"
         style={{
-          backgroundColor: isPrimary ? "#F4F7FB" : "#F8FAFC",
+          backgroundColor: isPrimary ? "#F9F7F3" : "#F8FAFC",
           borderColor: isPrimary ? "#CBD5E1" : "#E2E8F0",
           borderTopWidth: "3px",
-          borderTopColor: isPrimary ? "#0E2F5A" : "#C59B27",
+          borderTopColor: isPrimary ? "#14213D" : "#A67C2E",
         }}
       >
         <div className="flex items-center justify-between gap-2">
           <span
             className="text-xs font-black uppercase tracking-wide"
-            style={{ color: isPrimary ? "#0E2F5A" : "#475569" }}
+            style={{ color: isPrimary ? "#14213D" : "#475569" }}
           >
             {isPrimary ? "PILIHAN 1 (PRIORITAS)" : "PILIHAN 2 (CADANGAN)"}
           </span>
@@ -620,7 +620,7 @@ export default function ModulSNBPPage() {
               setActiveSlot(slot);
               setShowModal(true);
             }}
-            className="text-[10.5px] font-bold text-[#0E2F5A] hover:text-[#C59B27] flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+            className="text-[10.5px] font-bold text-[#14213D] hover:text-[#A67C2E] flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
           >
             <Search className="w-3 h-3" />
             <span>
@@ -635,8 +635,8 @@ export default function ModulSNBPPage() {
               <span
                 className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold shrink-0"
                 style={{
-                  backgroundColor: isPrimary ? "#0E2F5A" : "#FDF8EB",
-                  color: isPrimary ? "#FFFFFF" : "#8A6914",
+                  backgroundColor: isPrimary ? "#14213D" : "#F7F1E3",
+                  color: isPrimary ? "#FFFFFF" : "#8A6520",
                 }}
               >
                 {target.jenjang || "S1"}
@@ -658,8 +658,8 @@ export default function ModulSNBPPage() {
             }}
             className={`w-full p-4 rounded-xl border-2 border-dashed bg-white/90 hover:bg-white text-center text-xs font-bold transition cursor-pointer ${
               isPrimary
-                ? "border-[#0E2F5A]/40 text-[#0E2F5A]"
-                : "border-[#C59B27]/60 text-[#8A6914]"
+                ? "border-[#14213D]/40 text-[#14213D]"
+                : "border-[#A67C2E]/60 text-[#8A6520]"
             }`}
           >
             + Belum dipilih &mdash; Klik untuk memilih Pilihan {slot} dari
@@ -682,7 +682,7 @@ export default function ModulSNBPPage() {
                 onChange={(e) =>
                   setSelectedPair([e.target.value, selectedPair[1]])
                 }
-                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-[#0E2F5A] outline-none"
+                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-[#14213D] outline-none"
               >
                 <option value="">-- Pilih P1 --</option>
                 {activeMapelList.map((m) => (
@@ -701,7 +701,7 @@ export default function ModulSNBPPage() {
                 onChange={(e) =>
                   setSelectedPair([selectedPair[0], e.target.value])
                 }
-                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-[#0E2F5A] outline-none"
+                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-[#14213D] outline-none"
               >
                 <option value="">-- Pilih P2 --</option>
                 {activeMapelList.map((m) => (
@@ -735,7 +735,7 @@ export default function ModulSNBPPage() {
             </div>
             <div className="flex justify-between gap-1">
               <span className="text-slate-500">70% Pendukung:</span>
-              <span className="font-mono font-bold text-[#0E2F5A]">
+              <span className="font-mono font-bold text-[#14213D]">
                 {analisis.isLengkap
                   ? `${analisis.kontribusiPendukung.toFixed(1)} (${analisis.mapelPendukungIRT})`
                   : "-"}
@@ -743,30 +743,30 @@ export default function ModulSNBPPage() {
             </div>
             <div className="flex justify-between gap-1">
               <span className="text-slate-500">30% TKA:</span>
-              <span className="font-mono font-bold text-[#8A6914]">
+              <span className="font-mono font-bold text-[#8A6520]">
                 {analisis.isLengkap ? analisis.kontribusiTKA.toFixed(1) : "-"}
               </span>
             </div>
           </div>
 
           <div className="pt-2 border-t border-slate-100 grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
-            <div className="bg-[#F4F7FB] rounded-lg py-1 px-1">
+            <div className="bg-[#F9F7F3] rounded-lg py-1 px-1">
               <span className="text-slate-500 block text-[8.5px]">
                 Modal 70/30
               </span>
-              <strong className="text-[#0E2F5A] text-xs">
+              <strong className="text-[#14213D] text-xs">
                 {analisis.modalSNBP > 0 ? analisis.modalSNBP : "-"}
               </strong>
             </div>
-            <div className="bg-[#FDF8EB] rounded-lg py-1 px-1">
+            <div className="bg-[#F7F1E3] rounded-lg py-1 px-1">
               <span className="text-slate-600 block text-[8.5px]">
                 Ambang Est.
               </span>
-              <strong className="text-[#8A6914] text-xs">
+              <strong className="text-[#8A6520] text-xs">
                 {analisis.ambangEst > 0 ? analisis.ambangEst : "-"}
               </strong>
             </div>
-            <div className="bg-[#F4F7FB] rounded-lg py-1 px-1">
+            <div className="bg-[#F9F7F3] rounded-lg py-1 px-1">
               <span className="text-slate-500 block text-[8.5px]">Klaster</span>
               <strong className="text-[#0F172A] text-xs">
                 {analisis.klaster}
@@ -802,8 +802,8 @@ export default function ModulSNBPPage() {
                     analisis.gap === null
                       ? "#64748B"
                       : analisis.gap >= 0
-                      ? "#1D6F5A"
-                      : "#9F1239",
+                      ? "#1F5E4B"
+                      : "#842537",
                 }}
               >
                 {analisis.gap === null
@@ -831,14 +831,14 @@ export default function ModulSNBPPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-slate-800 font-sans pb-16">
+    <div className="min-h-screen bg-[#F9F7F3] text-slate-800 font-sans pb-16">
       {/* MODAL SEARCH DATABASE PRODI */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col text-left">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#0E2F5A]/10 text-[#0E2F5A] flex items-center justify-center font-bold shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-[#14213D]/10 text-[#14213D] flex items-center justify-center font-bold shrink-0">
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -870,7 +870,7 @@ export default function ModulSNBPPage() {
                   placeholder="Cari kampus (UNS, UI, UGM) atau program studi..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-[#0E2F5A]"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-[#14213D]"
                 />
               </div>
 
@@ -882,7 +882,7 @@ export default function ModulSNBPPage() {
                     onClick={() => setJenjangFilter(j)}
                     className={`px-3 py-1 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
                       jenjangFilter === j
-                        ? "bg-[#0E2F5A] text-white shadow-2xs"
+                        ? "bg-[#14213D] text-white shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -903,18 +903,18 @@ export default function ModulSNBPPage() {
                     type="button"
                     key={item.id}
                     onClick={() => handleSelectProdi(item)}
-                    className="w-full p-3 rounded-2xl border border-slate-200 hover:border-[#0E2F5A] hover:bg-[#F4F7FB] cursor-pointer transition-all space-y-1 text-left group block"
+                    className="w-full p-3 rounded-2xl border border-slate-200 hover:border-[#14213D] hover:bg-[#F9F7F3] cursor-pointer transition-all space-y-1 text-left group block"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="px-1.5 py-0.5 rounded bg-[#0E2F5A]/10 text-[#0E2F5A] font-mono text-[9px] font-bold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-[#14213D]/10 text-[#14213D] font-mono text-[9px] font-bold shrink-0">
                           {item.jenjang || "S1"}
                         </span>
-                        <span className="text-xs font-black text-[#0F172A] group-hover:text-[#0E2F5A] truncate">
+                        <span className="text-xs font-black text-[#0F172A] group-hover:text-[#14213D] truncate">
                           {item.prodi}
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] text-[#8A6914] bg-[#FDF8EB] px-2 py-0.5 rounded font-bold shrink-0">
+                      <span className="font-mono text-[10px] text-[#8A6520] bg-[#F7F1E3] px-2 py-0.5 rounded font-bold shrink-0">
                         Ambang: &ge; {calcAmbangEst(item)}
                       </span>
                     </div>
@@ -951,7 +951,7 @@ export default function ModulSNBPPage() {
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-[#D4A943]/60 shadow-2xs flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-[#B89042]/60 shadow-2xs flex items-center justify-center shrink-0">
               <img
                 src="/logo-tim-ptn.png"
                 alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
@@ -959,18 +959,18 @@ export default function ModulSNBPPage() {
               />
             </div>
             <div className="text-left min-w-0">
-              <span className="text-xs sm:text-sm font-black tracking-tight text-[#0E2F5A] uppercase block truncate">
+              <span className="text-xs sm:text-sm font-black tracking-tight text-[#14213D] uppercase block truncate">
                 SMA Muhammadiyah 18 Jakarta
               </span>
-              <span className="text-[10px] text-[#8A6914] font-mono font-bold block truncate">
+              <span className="text-[10px] text-[#8A6520] font-mono font-bold block truncate">
                 MODUL ANALISIS &amp; RASIONALISASI SNBP 2026
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-full bg-[#FDF8EB] border border-[#D4A943]/50">
-            <span className="w-2 h-2 rounded-full bg-[#C59B27]" />
-            <span className="font-mono text-[11px] font-bold text-[#0E2F5A] hidden sm:inline">
+          <div className="flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-full bg-[#F7F1E3] border border-[#B89042]/50">
+            <span className="w-2 h-2 rounded-full bg-[#A67C2E]" />
+            <span className="font-mono text-[11px] font-bold text-[#14213D] hidden sm:inline">
               Database Terhimpun
             </span>
           </div>
@@ -981,13 +981,13 @@ export default function ModulSNBPPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
         {/* BANNER MODUL NAVY & EMAS */}
         <div
-          className="rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left border-b-4 border-[#C59B27]"
+          className="rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left border-b-4 border-[#A67C2E]"
           style={{
-            background: "linear-gradient(125deg, #0E2F5A 0%, #163F75 100%)",
+            background: "linear-gradient(125deg, #14213D 0%, #1E3158 100%)",
           }}
         >
           <div className="space-y-1.5">
-            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#D4A943] text-[#0E2F5A] text-[10px] font-black uppercase tracking-wider">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#B89042] text-[#14213D] text-[10px] font-black uppercase tracking-wider">
               Jalur Prestasi Nasional
             </span>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight">
@@ -1005,7 +1005,7 @@ export default function ModulSNBPPage() {
           <button
             type="button"
             onClick={handleIsiContohRapor}
-            className="px-4 py-2.5 bg-[#D4A943] hover:bg-[#C59B27] text-[#0E2F5A] rounded-xl text-xs font-black transition shadow-sm cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="px-4 py-2.5 bg-[#B89042] hover:bg-[#A67C2E] text-[#14213D] rounded-xl text-xs font-black transition shadow-sm cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <Zap className="w-4 h-4" />
             <span>Simulasi Nilai Rapor</span>
@@ -1018,8 +1018,8 @@ export default function ModulSNBPPage() {
           <div className="lg:col-span-5 space-y-6">
             {/* Card Identitas */}
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-              <h3 className="text-xs font-black text-[#0E2F5A] uppercase tracking-wider flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#0E2F5A] text-[#D4A943] text-[10px] font-black">
+              <h3 className="text-xs font-black text-[#14213D] uppercase tracking-wider flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#14213D] text-[#B89042] text-[10px] font-black">
                   1
                 </span>
                 Identitas Siswa &amp; Kelompok Belajar
@@ -1034,7 +1034,7 @@ export default function ModulSNBPPage() {
                   placeholder="MASUKKAN NAMA LENGKAP SISWA..."
                   value={namaSiswa}
                   onChange={(e) => setNamaSiswa(e.target.value.toUpperCase())}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#0E2F5A] outline-none uppercase"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#14213D] outline-none uppercase"
                 />
               </div>
 
@@ -1050,7 +1050,7 @@ export default function ModulSNBPPage() {
                     onChange={(e) =>
                       setKelasSiswa(e.target.value.toUpperCase())
                     }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#0E2F5A] outline-none uppercase font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#14213D] outline-none uppercase font-mono"
                   />
                 </div>
                 <div>
@@ -1073,7 +1073,7 @@ export default function ModulSNBPPage() {
                         );
                       }
                     }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-[#0E2F5A] focus:bg-white focus:border-[#0E2F5A] outline-none font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-[#14213D] focus:bg-white focus:border-[#14213D] outline-none font-mono"
                   />
                 </div>
               </div>
@@ -1087,7 +1087,7 @@ export default function ModulSNBPPage() {
                   onChange={(e) =>
                     handleRumpunChange(e.target.value as "SAINTEK" | "SOSHUM")
                   }
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#0E2F5A] outline-none"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:bg-white focus:border-[#14213D] outline-none"
                 >
                   <option value="SAINTEK">
                     SAINTEK (Matematika &amp; Ilmu Alam)
@@ -1101,8 +1101,8 @@ export default function ModulSNBPPage() {
 
             {/* Card Target Prodi & Peta Persaingan 70/30 */}
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-              <h3 className="text-xs font-black text-[#0E2F5A] uppercase tracking-wider flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#0E2F5A] text-[#D4A943] text-[10px] font-black">
+              <h3 className="text-xs font-black text-[#14213D] uppercase tracking-wider flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#14213D] text-[#B89042] text-[10px] font-black">
                   2
                 </span>
                 Target Prodi &amp; 2 Mapel Pendukung (70/30)
@@ -1125,8 +1125,8 @@ export default function ModulSNBPPage() {
               )}
 
               {showUrutanWarning && (
-                <div className="p-3 rounded-xl bg-[#FDF8EB] border border-[#D4A943] text-[#0F172A] text-[11px] flex items-start gap-2 leading-relaxed">
-                  <AlertTriangle className="w-4 h-4 text-[#A16207] shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#F7F1E3] border border-[#B89042] text-[#0F172A] text-[11px] flex items-start gap-2 leading-relaxed">
+                  <AlertTriangle className="w-4 h-4 text-[#935E11] shrink-0 mt-0.5" />
                   <span>
                     <b>Peringatan Strategis Urutan Pilihan:</b> Keketatan{" "}
                     <b>Pilihan 2 ({analisisT2.itk.toFixed(2)}%)</b> lebih ketat
@@ -1148,8 +1148,8 @@ export default function ModulSNBPPage() {
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
-                <h3 className="text-xs font-black text-[#0E2F5A] uppercase tracking-wider flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-[#0E2F5A] text-[#D4A943] text-[10px] font-black">
+                <h3 className="text-xs font-black text-[#14213D] uppercase tracking-wider flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-[#14213D] text-[#B89042] text-[10px] font-black">
                     3
                   </span>
                   Nilai Rapor Semester 1 s/d 5 (Kurikulum Merdeka)
@@ -1167,7 +1167,7 @@ export default function ModulSNBPPage() {
               <div className="overflow-x-auto -mx-1 px-1">
                 <table className="w-full min-w-[560px] text-left text-xs">
                   <thead>
-                    <tr className="border-b-2 border-[#0E2F5A] text-[#0E2F5A] font-mono text-[10px]">
+                    <tr className="border-b-2 border-[#14213D] text-[#14213D] font-mono text-[10px]">
                       <th className="py-2.5 pr-2 font-bold uppercase w-44">
                         Mata Pelajaran
                       </th>
@@ -1183,10 +1183,10 @@ export default function ModulSNBPPage() {
                       <th className="py-2.5 px-1 text-center font-bold">
                         Smt 4
                       </th>
-                      <th className="py-2.5 px-1 text-center font-bold text-[#8A6914] bg-[#FDF8EB] rounded-t">
+                      <th className="py-2.5 px-1 text-center font-bold text-[#8A6520] bg-[#F7F1E3] rounded-t">
                         Smt 5
                       </th>
-                      <th className="py-2.5 px-2 text-center font-bold text-[#0E2F5A] bg-[#F4F7FB] rounded-t">
+                      <th className="py-2.5 px-2 text-center font-bold text-[#14213D] bg-[#F9F7F3] rounded-t">
                         Rata-rata
                       </th>
                     </tr>
@@ -1202,7 +1202,7 @@ export default function ModulSNBPPage() {
                           key={m.id}
                           className={
                             isPicked
-                              ? "bg-[#F4F7FB] hover:bg-[#EBF0F7]"
+                              ? "bg-[#F9F7F3] hover:bg-[#EBF0F7]"
                               : "hover:bg-slate-50/70"
                           }
                         >
@@ -1210,7 +1210,7 @@ export default function ModulSNBPPage() {
                             <span className="flex items-center gap-1.5 flex-wrap">
                               <span>{m.name}</span>
                               {isPicked && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#0E2F5A] text-[#D4A943] font-mono text-[8.5px] font-bold">
+                                <span className="px-1.5 py-0.5 rounded bg-[#14213D] text-[#B89042] font-mono text-[8.5px] font-bold">
                                   Pendukung
                                 </span>
                               )}
@@ -1220,7 +1220,7 @@ export default function ModulSNBPPage() {
                             <td
                               key={idx}
                               className={`py-1.5 px-1 text-center ${
-                                idx === 4 ? "bg-[#FDF8EB]/70" : ""
+                                idx === 4 ? "bg-[#F7F1E3]/70" : ""
                               }`}
                             >
                               <input
@@ -1229,9 +1229,9 @@ export default function ModulSNBPPage() {
                                 max={100}
                                 step="0.1"
                                 placeholder="0"
-                                className={`w-12 text-center rounded-lg py-1 text-xs font-mono font-bold border outline-none focus:border-[#0E2F5A] ${
+                                className={`w-12 text-center rounded-lg py-1 text-xs font-mono font-bold border outline-none focus:border-[#14213D] ${
                                   idx === 4
-                                    ? "bg-white border-[#D4A943] text-[#8A6914] shadow-2xs"
+                                    ? "bg-white border-[#B89042] text-[#8A6520] shadow-2xs"
                                     : "bg-slate-50 border-slate-200 text-[#0F172A]"
                                 }`}
                                 value={
@@ -1262,7 +1262,7 @@ export default function ModulSNBPPage() {
                               />
                             </td>
                           ))}
-                          <td className="py-1.5 px-2 text-center font-bold text-[#0E2F5A] bg-[#F4F7FB] rounded text-xs font-mono">
+                          <td className="py-1.5 px-2 text-center font-bold text-[#14213D] bg-[#F9F7F3] rounded text-xs font-mono">
                             {avg > 0 ? avg.toFixed(1) : "-"}
                           </td>
                         </tr>
@@ -1273,12 +1273,12 @@ export default function ModulSNBPPage() {
               </div>
 
               {/* Input Skor TKA IRT */}
-              <div className="p-4 rounded-2xl bg-[#FDF8EB] border border-[#D4A943]/70 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F7F1E3] border border-[#B89042]/70 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-black text-[#0E2F5A] uppercase tracking-wide">
+                  <span className="text-xs font-black text-[#14213D] uppercase tracking-wide">
                     Skor TKA Terstandarisasi Siswa (Skala 0–800)
                   </span>
-                  <span className="px-2 py-0.5 bg-[#0E2F5A] text-[#D4A943] text-[10px] font-black rounded font-mono">
+                  <span className="px-2 py-0.5 bg-[#14213D] text-[#B89042] text-[10px] font-black rounded font-mono">
                     Bobot 30%
                   </span>
                 </div>
@@ -1310,9 +1310,9 @@ export default function ModulSNBPPage() {
                         );
                       }
                     }}
-                    className="w-36 text-center bg-white border-2 border-[#C59B27] rounded-xl py-2 text-sm font-black text-[#0E2F5A] focus:border-[#0E2F5A] outline-none shadow-xs font-mono"
+                    className="w-36 text-center bg-white border-2 border-[#A67C2E] rounded-xl py-2 text-sm font-black text-[#14213D] focus:border-[#14213D] outline-none shadow-xs font-mono"
                   />
-                  <span className="text-xs text-[#0E2F5A] font-bold">
+                  <span className="text-xs text-[#14213D] font-bold">
                     Skor Baku IRT Asesmen Terstandarisasi
                   </span>
                 </div>
@@ -1320,7 +1320,7 @@ export default function ModulSNBPPage() {
 
               {/* Catatan Konseling */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#0E2F5A] uppercase">
+                <label className="block text-xs font-bold text-[#14213D] uppercase">
                   Catatan Pembimbing / Konselor BK:
                 </label>
                 <textarea
@@ -1328,16 +1328,16 @@ export default function ModulSNBPPage() {
                   value={catatanKonseling}
                   onChange={(e) => setCatatanKonseling(e.target.value)}
                   placeholder="Tuliskan catatan linearitas mapel, tren nilai semester 1–5, atau strategi urutan pilihan prodi..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-[#0E2F5A] outline-none text-[#0F172A]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-[#14213D] outline-none text-[#0F172A]"
                 />
               </div>
 
               {/* Ringkasan Indeks Eligible & Tombol Lanjut ke Laporan 2 Lembar A4 */}
-              <div className="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl bg-[#F9F7F3] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-[#0F172A]">
                     Indeks Eligible (Referensi Semua Mapel):{" "}
-                    <span className="text-[#0E2F5A] font-black font-mono">
+                    <span className="text-[#14213D] font-black font-mono">
                       {grandAvgRapor > 0 ? grandAvgRapor.toFixed(1) : "-"}
                     </span>
                   </p>
@@ -1361,9 +1361,9 @@ export default function ModulSNBPPage() {
                 <button
                   type="button"
                   onClick={handleProceedToReport}
-                  className="px-6 py-3 bg-[#0E2F5A] hover:bg-[#163F75] text-white text-xs font-bold rounded-2xl transition shadow cursor-pointer flex items-center justify-center gap-2 shrink-0 border-b-2 border-[#C59B27]"
+                  className="px-6 py-3 bg-[#14213D] hover:bg-[#1E3158] text-white text-xs font-bold rounded-2xl transition shadow cursor-pointer flex items-center justify-center gap-2 shrink-0 border-b-2 border-[#A67C2E]"
                 >
-                  <BarChart3 className="w-4 h-4 text-[#D4A943]" />
+                  <BarChart3 className="w-4 h-4 text-[#B89042]" />
                   <span>Buka Laporan Eksekutif 2 Halaman A4</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>

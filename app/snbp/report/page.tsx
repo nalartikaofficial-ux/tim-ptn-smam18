@@ -5,13 +5,10 @@ import { useRouter } from "next/navigation";
 import {
   Printer,
   ArrowLeft,
-  Target,
   AlertTriangle,
   TrendingUp,
   TrendingDown,
   Minus,
-  BarChart3,
-  Award,
 } from "lucide-react";
 
 interface ProdiReport {
@@ -103,11 +100,18 @@ interface SNBPReportData {
   activeMapelList?: MapelItem[];
 }
 
-const NAVY = "#0E2F5A";
-const GOLD = "#C59B27";
-const GOLD_LIGHT = "#D4A943";
-const GOLD_SOFT = "#FDF8EB";
-const SLATE_LINE = "#64748B";
+// Palet Academic Midnight, Antique Brass & Warm Ivory
+const MIDNIGHT = "#14213D";
+const BRASS = "#A67C2E";
+const BRASS_DARK = "#8A6520";
+const BRASS_TINT = "#F7F1E3";
+const BRASS_LINE = "#DFCFA8";
+const IVORY = "#F9F7F3";
+const STONE = "#E5E2DB";
+const GRID_FINE = "#EFECE6";
+const ELIGIBLE_LINE = "#94A3B8";
+const SANS_STACK =
+  'var(--font-jakarta), "Segoe UI", system-ui, -apple-system, sans-serif';
 
 const safeNumber = (value: unknown): number => {
   const num = Number(value);
@@ -143,6 +147,7 @@ const calcAmbangEstFallback = (target: ProdiReport | null): number => {
   return Math.round(baseBenchmark);
 };
 
+// Warna semantik terkendali (Deep Pine / Warm Bronze / Muted Burgundy / Pewter)
 const getStatusStyle = (peluang: number) => {
   if (peluang <= 0) {
     return {
@@ -156,31 +161,31 @@ const getStatusStyle = (peluang: number) => {
   if (peluang >= 65) {
     return {
       label: "Realistis",
-      color: "#1D6F5A",
-      bg: "#EAF5F1",
-      border: "#A7D7C5",
-      bar: "#1D6F5A",
+      color: "#1F5E4B",
+      bg: "#EDF5F2",
+      border: "#C6DDD4",
+      bar: "#1F5E4B",
     };
   }
   if (peluang >= 40) {
     return {
       label: "Moderat",
-      color: "#A16207",
-      bg: "#FEF6E0",
-      border: "#F3D37A",
-      bar: "#C59B27",
+      color: "#935E11",
+      bg: "#FAF3E6",
+      border: "#E7D4AF",
+      bar: "#935E11",
     };
   }
   return {
-    label: "Sangat Ketat",
-    color: "#9F1239",
-    bg: "#FDF2F4",
-    border: "#F2B6C4",
-    bar: "#9F1239",
+    label: "Ketat",
+    color: "#842537",
+    bg: "#F9EEF0",
+    border: "#E3C5CB",
+    bar: "#842537",
   };
 };
 
-// Inline SVG: Grafik Batang Perbandingan Modal 70/30 vs Ambang Est. (Skala 200-800)
+// Inline SVG: Perbandingan Modal Siswa (70/30) vs Ambang Estimasi Prodi
 function ScoreVsThresholdSVG({
   items,
 }: {
@@ -195,7 +200,7 @@ function ScoreVsThresholdSVG({
   const activeItems = items.filter((i) => i.hasTarget);
   if (activeItems.length === 0) {
     return (
-      <div className="h-[115px] flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#F4F7FB] text-xs text-slate-500 italic">
+      <div className="h-[110px] flex items-center justify-center rounded-sm border border-dashed border-[#D6D0C4] bg-[#F9F7F3] text-[11px] text-[#6B7280] italic">
         Pilih target prodi untuk menampilkan perbandingan skor
       </div>
     );
@@ -203,7 +208,7 @@ function ScoreVsThresholdSVG({
 
   const W = 680;
   const H = 148;
-  const padL = 44;
+  const padL = 42;
   const padR = 20;
   const padT = 18;
   const padB = 34;
@@ -217,7 +222,7 @@ function ScoreVsThresholdSVG({
     return padT + plotH - ((clamped - minY) / (maxY - minY)) * plotH;
   };
   const groupW = plotW / activeItems.length;
-  const barW = Math.min(62, groupW * 0.24);
+  const barW = Math.min(54, groupW * 0.22);
   const gapBar = 14;
 
   return (
@@ -227,7 +232,6 @@ function ScoreVsThresholdSVG({
       role="img"
       aria-label="Grafik perbandingan modal siswa 70/30 terhadap estimasi ambang prodi"
     >
-      {/* Horizontal grid */}
       {ticks.map((t) => {
         const y = yOf(t);
         return (
@@ -237,17 +241,16 @@ function ScoreVsThresholdSVG({
               y1={y}
               x2={W - padR}
               y2={y}
-              stroke="#E2E8F0"
+              stroke={t === minY ? "#D6D0C4" : GRID_FINE}
               strokeWidth="1"
-              strokeDasharray={t === minY ? undefined : "3 3"}
             />
             <text
               x={padL - 8}
-              y={y + 3.5}
+              y={y + 3}
               textAnchor="end"
-              fontSize="9.5"
-              fill="#64748B"
-              fontFamily="monospace"
+              fontSize="9"
+              fill="#6B7280"
+              fontFamily={SANS_STACK}
             >
               {t}
             </text>
@@ -255,7 +258,6 @@ function ScoreVsThresholdSVG({
         );
       })}
 
-      {/* Bars */}
       {activeItems.map((it, idx) => {
         const cx = padL + groupW * idx + groupW / 2;
         const xModal = cx - barW - gapBar / 2;
@@ -265,62 +267,66 @@ function ScoreVsThresholdSVG({
         const yAmbang = it.ambang > 0 ? yOf(it.ambang) : padT + plotH;
         const hAmbang = it.ambang > 0 ? padT + plotH - yAmbang : 0;
         const shortSub =
-          it.sublabel.length > 34
-            ? `${it.sublabel.slice(0, 32)}…`
+          it.sublabel.length > 38
+            ? `${it.sublabel.slice(0, 36)}…`
             : it.sublabel;
 
         return (
           <g key={it.label}>
-            {/* Modal Bar (Navy) */}
             <rect
               x={xModal}
               y={yModal}
               width={barW}
               height={Math.max(0, hModal)}
-              rx="4"
-              fill={NAVY}
+              rx="2"
+              fill={MIDNIGHT}
             />
             <text
               x={xModal + barW / 2}
-              y={it.modal > 0 ? Math.max(padT + 9, yModal - 4) : padT + plotH - 4}
+              y={
+                it.modal > 0 ? Math.max(padT + 9, yModal - 5) : padT + plotH - 4
+              }
               textAnchor="middle"
-              fontSize="10"
+              fontSize="9.5"
               fontWeight="700"
-              fill={NAVY}
-              fontFamily="monospace"
+              fill={MIDNIGHT}
+              fontFamily={SANS_STACK}
             >
               {it.modal > 0 ? it.modal : "-"}
             </text>
 
-            {/* Ambang Bar (Gold) */}
             <rect
               x={xAmbang}
               y={yAmbang}
               width={barW}
               height={Math.max(0, hAmbang)}
-              rx="4"
-              fill={GOLD}
+              rx="2"
+              fill={BRASS}
             />
             <text
               x={xAmbang + barW / 2}
-              y={it.ambang > 0 ? Math.max(padT + 9, yAmbang - 4) : padT + plotH - 4}
+              y={
+                it.ambang > 0
+                  ? Math.max(padT + 9, yAmbang - 5)
+                  : padT + plotH - 4
+              }
               textAnchor="middle"
-              fontSize="10"
+              fontSize="9.5"
               fontWeight="700"
-              fill="#8A6914"
-              fontFamily="monospace"
+              fill={BRASS_DARK}
+              fontFamily={SANS_STACK}
             >
               {it.ambang > 0 ? it.ambang : "-"}
             </text>
 
-            {/* Label X */}
             <text
               x={cx}
               y={H - 18}
               textAnchor="middle"
-              fontSize="10"
+              fontSize="9.5"
               fontWeight="700"
-              fill="#0F172A"
+              fill="#111827"
+              fontFamily={SANS_STACK}
             >
               {it.label}
             </text>
@@ -328,29 +334,20 @@ function ScoreVsThresholdSVG({
               x={cx}
               y={H - 6}
               textAnchor="middle"
-              fontSize="8.5"
-              fill="#64748B"
+              fontSize="8.2"
+              fill="#6B7280"
+              fontFamily={SANS_STACK}
             >
               {shortSub}
             </text>
           </g>
         );
       })}
-
-      {/* Base axis */}
-      <line
-        x1={padL}
-        y1={padT + plotH}
-        x2={W - padR}
-        y2={padT + plotH}
-        stroke="#94A3B8"
-        strokeWidth="1"
-      />
     </svg>
   );
 }
 
-// Inline SVG: Grafik Garis Tren Nilai Rapor S1-S5
+// Inline SVG: Grafik Garis Tren Nilai Rapor S1–S5
 function TrendLineChartSVG({
   title,
   p1Label,
@@ -374,7 +371,7 @@ function TrendLineChartSVG({
 
   if (allValid.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-[#F4F7FB] p-4 text-center text-[11px] text-slate-500 italic">
+      <div className="rounded-sm border border-dashed border-[#D6D0C4] bg-[#F9F7F3] p-4 text-center text-[10.5px] text-[#6B7280] italic">
         Belum ada data nilai semester untuk {title}.
       </div>
     );
@@ -386,10 +383,10 @@ function TrendLineChartSVG({
   const maxY = Math.min(100, Math.max(minY + 6, Math.ceil(rawMax + 3)));
 
   const W = compact ? 350 : 680;
-  const H = compact ? 165 : 158;
-  const padL = 34;
+  const H = compact ? 158 : 148;
+  const padL = 32;
   const padR = 16;
-  const padT = 18;
+  const padT = 16;
   const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -403,12 +400,10 @@ function TrendLineChartSVG({
     Number((minY + ((maxY - minY) * i) / tickCount).toFixed(0))
   );
 
-  const buildSegments = (vals: number[]) => {
-    const pts = vals
+  const buildSegments = (vals: number[]) =>
+    vals
       .map((v, i) => ({ x: xOf(i), y: yOf(v), v, i }))
       .filter((p) => Number.isFinite(p.v) && p.v > 0);
-    return pts;
-  };
 
   const p1Pts = buildSegments(p1Values);
   const p2Pts = buildSegments(p2Values);
@@ -428,19 +423,19 @@ function TrendLineChartSVG({
   const dP2 = calcDelta(p2Values);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-2.5 space-y-1.5">
-      <div className="flex flex-wrap items-center justify-between gap-1 px-1">
-        <span className="text-[10.5px] font-black text-[#0E2F5A] uppercase tracking-wide">
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[10px] font-bold text-[#14213D] uppercase tracking-[0.06em]">
           {title}
         </span>
-        <div className="flex items-center gap-2 font-mono text-[9px] font-bold">
+        <div className="flex items-center gap-2.5 text-[8.8px] font-semibold tabular-nums">
           {dP1 !== null && (
-            <span style={{ color: NAVY }}>
+            <span style={{ color: MIDNIGHT }}>
               ΔP1: {dP1 >= 0 ? `+${dP1.toFixed(1)}` : dP1.toFixed(1)}
             </span>
           )}
           {dP2 !== null && (
-            <span style={{ color: "#8A6914" }}>
+            <span style={{ color: BRASS_DARK }}>
               ΔP2: {dP2 >= 0 ? `+${dP2.toFixed(1)}` : dP2.toFixed(1)}
             </span>
           )}
@@ -453,7 +448,6 @@ function TrendLineChartSVG({
         role="img"
         aria-label={`Grafik tren nilai rapor semester 1 sampai 5 untuk ${title}`}
       >
-        {/* Horizontal grid */}
         {yTicks.map((t, i) => {
           const y = yOf(t);
           return (
@@ -463,17 +457,16 @@ function TrendLineChartSVG({
                 y1={y}
                 x2={W - padR}
                 y2={y}
-                stroke="#E2E8F0"
+                stroke={i === 0 ? "#D6D0C4" : GRID_FINE}
                 strokeWidth="1"
-                strokeDasharray={i === 0 ? undefined : "3 3"}
               />
               <text
-                x={padL - 6}
+                x={padL - 7}
                 y={y + 3}
                 textAnchor="end"
-                fontSize="8.5"
-                fill="#64748B"
-                fontFamily="monospace"
+                fontSize="8.3"
+                fill="#6B7280"
+                fontFamily={SANS_STACK}
               >
                 {t}
               </text>
@@ -481,58 +474,53 @@ function TrendLineChartSVG({
           );
         })}
 
-        {/* X labels */}
         {["SMT 1", "SMT 2", "SMT 3", "SMT 4", "SMT 5"].map((lbl, i) => (
           <text
             key={lbl}
             x={xOf(i)}
             y={H - 8}
             textAnchor="middle"
-            fontSize="8.5"
-            fontWeight="700"
-            fill={i === 4 ? "#8A6914" : "#475569"}
-            fontFamily="monospace"
+            fontSize="8.3"
+            fontWeight={i === 4 ? "700" : "600"}
+            fill={i === 4 ? BRASS_DARK : "#4B5563"}
+            fontFamily={SANS_STACK}
           >
             {lbl}
           </text>
         ))}
 
-        {/* Eligible Dashed Line */}
         {elPts.length >= 2 && (
           <polyline
             fill="none"
-            stroke={SLATE_LINE}
-            strokeWidth="1.5"
+            stroke={ELIGIBLE_LINE}
+            strokeWidth="1.4"
             strokeDasharray="4 3"
             points={toPolyline(elPts)}
           />
         )}
 
-        {/* P2 Gold Line */}
         {p2Pts.length >= 2 && (
           <polyline
             fill="none"
-            stroke={GOLD}
-            strokeWidth="2.5"
+            stroke={BRASS}
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             points={toPolyline(p2Pts)}
           />
         )}
 
-        {/* P1 Navy Line */}
         {p1Pts.length >= 2 && (
           <polyline
             fill="none"
-            stroke={NAVY}
-            strokeWidth="2.5"
+            stroke={MIDNIGHT}
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             points={toPolyline(p1Pts)}
           />
         )}
 
-        {/* Dots & Labels (avoid overlap when P1 & P2 close) */}
         {[0, 1, 2, 3, 4].map((idx) => {
           const v1 = p1Values[idx] > 0 ? p1Values[idx] : 0;
           const v2 = p2Values[idx] > 0 ? p2Values[idx] : 0;
@@ -546,10 +534,10 @@ function TrendLineChartSVG({
                 <circle
                   cx={xOf(idx)}
                   cy={yOf(vEl)}
-                  r="2.2"
+                  r="2.1"
                   fill="#FFFFFF"
-                  stroke={SLATE_LINE}
-                  strokeWidth="1.2"
+                  stroke={ELIGIBLE_LINE}
+                  strokeWidth="1.1"
                 />
               )}
               {v2 > 0 && (
@@ -557,8 +545,8 @@ function TrendLineChartSVG({
                   <circle
                     cx={xOf(idx)}
                     cy={yOf(v2)}
-                    r="3.4"
-                    fill={GOLD}
+                    r="3.2"
+                    fill={BRASS}
                     stroke="#FFFFFF"
                     strokeWidth="1"
                   />
@@ -571,9 +559,9 @@ function TrendLineChartSVG({
                     }
                     textAnchor="middle"
                     fontSize="8"
-                    fontWeight="700"
-                    fill="#8A6914"
-                    fontFamily="monospace"
+                    fontWeight="600"
+                    fill={BRASS_DARK}
+                    fontFamily={SANS_STACK}
                   >
                     {v2}
                   </text>
@@ -584,8 +572,8 @@ function TrendLineChartSVG({
                   <circle
                     cx={xOf(idx)}
                     cy={yOf(v1)}
-                    r="3.4"
-                    fill={NAVY}
+                    r="3.2"
+                    fill={MIDNIGHT}
                     stroke="#FFFFFF"
                     strokeWidth="1"
                   />
@@ -599,8 +587,8 @@ function TrendLineChartSVG({
                     textAnchor="middle"
                     fontSize="8"
                     fontWeight="700"
-                    fill={NAVY}
-                    fontFamily="monospace"
+                    fill={MIDNIGHT}
+                    fontFamily={SANS_STACK}
                   >
                     {v1}
                   </text>
@@ -611,26 +599,25 @@ function TrendLineChartSVG({
         })}
       </svg>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-600 px-1 pt-0.5 border-t border-slate-100">
-        <span className="inline-flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[8.5px] text-[#4B5563] pt-1 border-t border-[#EFECE6]">
+        <span className="inline-flex items-center gap-1.5">
           <span
-            className="w-3 h-0.5 inline-block rounded"
-            style={{ backgroundColor: NAVY }}
+            className="w-3.5 h-[2px] inline-block"
+            style={{ backgroundColor: MIDNIGHT }}
           />
-          <strong className="text-[#0E2F5A]">P1:</strong> {p1Label || "-"}
+          <strong className="text-[#14213D]">P1:</strong> {p1Label || "-"}
         </span>
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1.5">
           <span
-            className="w-3 h-0.5 inline-block rounded"
-            style={{ backgroundColor: GOLD }}
+            className="w-3.5 h-[2px] inline-block"
+            style={{ backgroundColor: BRASS }}
           />
-          <strong className="text-[#8A6914]">P2:</strong> {p2Label || "-"}
+          <strong className="text-[#8A6520]">P2:</strong> {p2Label || "-"}
         </span>
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1.5">
           <span
-            className="w-3 border-t border-dashed inline-block"
-            style={{ borderColor: SLATE_LINE }}
+            className="w-3.5 border-t border-dashed inline-block"
+            style={{ borderColor: ELIGIBLE_LINE }}
           />
           Indeks Eligible / Smt
         </span>
@@ -639,7 +626,7 @@ function TrendLineChartSVG({
   );
 }
 
-// Inline SVG: Grafik Batang Horizontal Profil Kekuatan per Mata Pelajaran
+// Inline SVG: Profil Kekuatan per Mata Pelajaran (Horizontal Bars)
 function SubjectStrengthBarSVG({
   rows,
   eligibleAvg,
@@ -653,26 +640,30 @@ function SubjectStrengthBarSVG({
 
   if (validRows.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-[#F4F7FB] p-3 text-center text-[11px] text-slate-500 italic">
+      <div className="rounded-sm border border-dashed border-[#D6D0C4] bg-[#F9F7F3] p-3 text-center text-[10.5px] text-[#6B7280] italic">
         Belum ada rata-rata mata pelajaran untuk ditampilkan.
       </div>
     );
   }
 
-  const rowH = 18;
+  const rowH = 17;
   const W = 680;
   const padL = 165;
   const padR = 46;
   const padT = 18;
-  const padB = 18;
+  const padB = 16;
   const plotW = W - padL - padR;
   const plotH = validRows.length * rowH;
   const H = padT + plotH + padB;
 
-  const minX = Math.max(0, Math.min(70, Math.floor(Math.min(...validRows.map((r) => r.avg)) - 6)));
+  const minX = Math.max(
+    0,
+    Math.min(70, Math.floor(Math.min(...validRows.map((r) => r.avg)) - 6))
+  );
   const maxX = 100;
   const xOf = (val: number) =>
-    padL + ((Math.max(minX, Math.min(maxX, val)) - minX) / (maxX - minX || 1)) * plotW;
+    padL +
+    ((Math.max(minX, Math.min(maxX, val)) - minX) / (maxX - minX || 1)) * plotW;
 
   return (
     <svg
@@ -681,7 +672,6 @@ function SubjectStrengthBarSVG({
       role="img"
       aria-label="Grafik batang horizontal profil kekuatan per mata pelajaran"
     >
-      {/* Background guide */}
       {[minX, Math.round((minX + maxX) / 2), maxX].map((t) => (
         <g key={t}>
           <line
@@ -689,26 +679,25 @@ function SubjectStrengthBarSVG({
             y1={padT - 2}
             x2={xOf(t)}
             y2={padT + plotH}
-            stroke="#E2E8F0"
+            stroke={GRID_FINE}
             strokeWidth="1"
           />
           <text
             x={xOf(t)}
-            y={H - 4}
+            y={H - 3}
             textAnchor="middle"
-            fontSize="8.5"
-            fill="#64748B"
-            fontFamily="monospace"
+            fontSize="8.2"
+            fill="#6B7280"
+            fontFamily={SANS_STACK}
           >
             {t}
           </text>
         </g>
       ))}
 
-      {/* Bars */}
       {validRows.map((r, i) => {
         const y = padT + i * rowH + 3;
-        const bh = rowH - 6;
+        const bh = rowH - 6.5;
         const bw = Math.max(2, xOf(r.avg) - padL);
         const shortName =
           r.name.length > 26 ? `${r.name.slice(0, 24)}…` : r.name;
@@ -717,11 +706,12 @@ function SubjectStrengthBarSVG({
           <g key={r.id}>
             <text
               x={padL - 8}
-              y={y + bh - 2}
+              y={y + bh - 1.5}
               textAnchor="end"
-              fontSize="9"
+              fontSize="8.7"
               fontWeight={r.isPendukung ? "700" : "500"}
-              fill={r.isPendukung ? NAVY : "#475569"}
+              fill={r.isPendukung ? MIDNIGHT : "#4B5563"}
+              fontFamily={SANS_STACK}
             >
               {shortName}
             </text>
@@ -730,17 +720,17 @@ function SubjectStrengthBarSVG({
               y={y}
               width={bw}
               height={bh}
-              rx="3"
-              fill={r.isPendukung ? NAVY : SLATE_LINE}
+              rx="2"
+              fill={r.isPendukung ? MIDNIGHT : "#8B95A5"}
               opacity={r.isPendukung ? 1 : 0.72}
             />
             <text
               x={padL + bw + 5}
-              y={y + bh - 2}
-              fontSize="8.5"
+              y={y + bh - 1.5}
+              fontSize="8.4"
               fontWeight="700"
-              fill={r.isPendukung ? NAVY : "#334155"}
-              fontFamily="monospace"
+              fill={r.isPendukung ? MIDNIGHT : "#374151"}
+              fontFamily={SANS_STACK}
             >
               {r.avg.toFixed(1)}
             </text>
@@ -748,7 +738,6 @@ function SubjectStrengthBarSVG({
         );
       })}
 
-      {/* Indeks Eligible vertical dashed reference line */}
       {eligibleAvg > 0 && (
         <g>
           <line
@@ -756,24 +745,40 @@ function SubjectStrengthBarSVG({
             y1={padT - 5}
             x2={xOf(eligibleAvg)}
             y2={padT + plotH + 2}
-            stroke={GOLD}
-            strokeWidth="2"
+            stroke={BRASS}
+            strokeWidth="1.8"
             strokeDasharray="4 2"
           />
           <text
             x={xOf(eligibleAvg)}
             y={padT - 8}
             textAnchor="middle"
-            fontSize="8.5"
+            fontSize="8.2"
             fontWeight="700"
-            fill="#8A6914"
-            fontFamily="monospace"
+            fill={BRASS_DARK}
+            fontFamily={SANS_STACK}
           >
-            Eligible: {eligibleAvg.toFixed(1)}
+            Indeks Eligible: {eligibleAvg.toFixed(1)}
           </text>
         </g>
       )}
     </svg>
+  );
+}
+
+// Footer Identik untuk Halaman 1 & Halaman 2 (hanya nomor halaman berbeda)
+function ReportFooter({ pageNumber }: { pageNumber: 1 | 2 }) {
+  return (
+    <footer className="pt-2.5 border-t border-[#E5E2DB] flex items-center justify-between gap-3 text-[8.5px] text-[#6B7280] font-sans leading-none">
+      <span className="truncate">
+        TIM-PTN SMA Muhammadiyah 18 Jakarta &bull; Terakreditasi &quot;A&quot;
+        &bull; School of Champion
+      </span>
+      <span className="shrink-0 text-[#4B5563]">smamuh18jakarta.sch.id</span>
+      <span className="shrink-0 font-semibold text-[#14213D] tabular-nums">
+        Halaman {pageNumber} dari 2
+      </span>
+    </footer>
   );
 }
 
@@ -784,10 +789,8 @@ export default function LaporanResmiSNBPPage() {
   // State editable sebelum cetak PDF
   const [namaSiswaEdit, setNamaSiswaEdit] = useState("");
   const [kelasSiswaEdit, setKelasSiswaEdit] = useState("");
+  const [tanggalEdit, setTanggalEdit] = useState("");
   const [catatanEdit, setCatatanEdit] = useState("");
-  const [namaKonselorEdit, setNamaKonselorEdit] = useState(
-    "Fadhillah Umar, S.Pd."
-  );
   const [namaKepsekEdit, setNamaKepsekEdit] = useState(
     "Achmad Saifudin, S.Pd."
   );
@@ -802,6 +805,14 @@ export default function LaporanResmiSNBPPage() {
         setData(parsed);
         setNamaSiswaEdit((parsed.namaSiswa || "").toUpperCase());
         setKelasSiswaEdit((parsed.kelasSiswa || "").toUpperCase());
+        setTanggalEdit(
+          parsed.tanggal ||
+            new Date().toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })
+        );
         setCatatanEdit((parsed.catatanKonseling || "").trim());
       } catch {
         setData(null);
@@ -847,16 +858,19 @@ export default function LaporanResmiSNBPPage() {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-4 font-sans text-slate-700">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-3 max-w-sm w-full border-t-4 border-t-[#0E2F5A]">
-          <p className="text-xs font-bold text-slate-600">
-            Data laporan eksekutif SNBP belum tersedia. Silakan lengkapi input
-            terlebih dahulu.
+      <div className="min-h-screen bg-[#F3F0EA] flex items-center justify-center p-4 font-sans text-[#374151]">
+        <div className="bg-white p-7 rounded-md border border-[#E5E2DB] border-t-[3px] border-t-[#14213D] shadow-sm text-center space-y-3 max-w-sm w-full">
+          <h2 className="font-serif text-lg font-bold text-[#14213D]">
+            Data Laporan Belum Tersedia
+          </h2>
+          <p className="text-xs text-[#6B7280] leading-relaxed">
+            Silakan lengkapi input rapor dan target program studi pada modul
+            SNBP terlebih dahulu.
           </p>
           <button
             type="button"
             onClick={() => router.push("/snbp")}
-            className="px-4 py-2 bg-[#0E2F5A] hover:bg-[#163F75] text-white rounded-xl text-xs font-bold cursor-pointer"
+            className="px-4 py-2 bg-[#14213D] hover:bg-[#1E3158] text-white rounded-sm text-xs font-semibold cursor-pointer transition-colors"
           >
             Kembali ke Input SNBP
           </button>
@@ -870,7 +884,8 @@ export default function LaporanResmiSNBPPage() {
       ? data.rankingParalel
       : null;
   const rumpun = data.rumpun || "-";
-  const tanggal =
+  const tanggalDisplay =
+    tanggalEdit ||
     data.tanggal ||
     new Date().toLocaleDateString("id-ID", {
       day: "numeric",
@@ -924,7 +939,9 @@ export default function LaporanResmiSNBPPage() {
         (target && modalSNBP > 0 && skorTKA > 0 && mapelPendukungIRT > 0)
     );
     const gap =
-      analisis && typeof analisis.gap === "number" && Number.isFinite(analisis.gap)
+      analisis &&
+      typeof analisis.gap === "number" &&
+      Number.isFinite(analisis.gap)
         ? analisis.gap
         : isLengkap && ambangEst > 0 && modalSNBP > 0
         ? modalSNBP - ambangEst
@@ -1020,20 +1037,16 @@ export default function LaporanResmiSNBPPage() {
     };
   });
 
-  // Ringkasan kekuatan mapel otomatis
   const sortedValidSubjects = subjectRows
     .filter((r) => r.avg > 0)
     .sort((a, b) => b.avg - a.avg);
   const strongestSubj = sortedValidSubjects[0];
   const weakestSubj = sortedValidSubjects[sortedValidSubjects.length - 1];
 
-  // Cek apakah grafik tren P1 dan P2 perlu split 2 grafik
   const t1HasPair = Boolean(a1.p1Id || a1.p2Id);
   const t2HasPair = Boolean(a2.p1Id || a2.p2Id);
   const pairsAreDifferent =
-    t1HasPair &&
-    t2HasPair &&
-    (a1.p1Id !== a2.p1Id || a1.p2Id !== a2.p2Id);
+    t1HasPair && t2HasPair && (a1.p1Id !== a2.p1Id || a1.p2Id !== a2.p2Id);
 
   const getSeriesVals = (mId: string) =>
     mId
@@ -1045,7 +1058,6 @@ export default function LaporanResmiSNBPPage() {
         })
       : [0, 0, 0, 0, 0];
 
-  // Strategi 3 baris otomatis
   const getStrategiLines = () => {
     const line1 = target1
       ? a1.isLengkap
@@ -1055,8 +1067,8 @@ export default function LaporanResmiSNBPPage() {
             getStatusStyle(a1.peluang).label
           } (${a1.peluang}%). ${
             a1.peluang >= 65
-              ? "Pertahankan konsistensi nilai dan finalkan linearitas."
-              : "Pastikan mapel pendukung tetap kuat dan evaluasi risiko keketatan."
+              ? "Pertahankan konsistensi nilai dan finalkan linearitas mapel pendukung."
+              : "Perkuat mapel pendukung dan pertimbangkan tingkat keketatan jurusan."
           }`
         : `Pilihan 1 (${target1.prodi}): Lengkapi 2 mapel pendukung dan skor TKA untuk mengaktifkan estimasi peluang.`
       : "Pilihan 1 belum dipilih — tentukan target prioritas utama dari database SNBP.";
@@ -1080,7 +1092,7 @@ export default function LaporanResmiSNBPPage() {
       (a2.gap !== null && a2.gap < 0);
 
     const line3 = isHighRisk
-      ? "Jalur Cadangan: Karena terdapat target berklaster sangat ketat (A1/A2) atau selisih skor negatif, wajib siapkan persiapan paralel SNBT & Seleksi Mandiri sejak dini."
+      ? "Jalur Cadangan: Terdapat target klaster sangat ketat (A1/A2) atau selisih skor negatif; siapkan persiapan paralel SNBT & Seleksi Mandiri sejak dini."
       : "Jalur Cadangan: Tetap ikuti Try Out SNBT berkala sebagai mitigasi strategis hingga pengumuman resmi SNBP.";
 
     return [line1, line2, line3];
@@ -1090,10 +1102,10 @@ export default function LaporanResmiSNBPPage() {
 
   const renderTrendIcon = (label: "Naik" | "Stabil" | "Turun" | "-") => {
     if (label === "Naik")
-      return <TrendingUp className="w-3 h-3 text-[#1D6F5A]" />;
+      return <TrendingUp className="w-3 h-3 text-[#1F5E4B]" />;
     if (label === "Turun")
-      return <TrendingDown className="w-3 h-3 text-[#9F1239]" />;
-    return <Minus className="w-3 h-3 text-slate-500" />;
+      return <TrendingDown className="w-3 h-3 text-[#842537]" />;
+    return <Minus className="w-3 h-3 text-[#6B7280]" />;
   };
 
   const renderProbabilityCard = (
@@ -1103,26 +1115,23 @@ export default function LaporanResmiSNBPPage() {
   ) => {
     const status = getStatusStyle(a.peluang);
     const barWidth = Math.max(0, Math.min(100, a.peluang));
+    const accentColor = slot === 1 ? MIDNIGHT : BRASS;
 
     return (
-      <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white flex flex-col justify-between">
-        {/* Header Navy Tipis */}
-        <div
-          className="px-3.5 py-2 flex items-center justify-between gap-2 text-white"
-          style={{ backgroundColor: NAVY }}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="px-2 py-0.5 rounded text-[9px] font-black font-mono uppercase shrink-0"
-              style={{ backgroundColor: GOLD_LIGHT, color: NAVY }}
-            >
-              PILIHAN {slot}
-            </span>
-            <span className="text-[10px] font-semibold text-slate-200 uppercase truncate">
-              {slot === 1 ? "Prioritas Utama" : "Cadangan Strategis"}
-            </span>
-          </div>
-          <span className="font-mono text-[9.5px] font-bold text-[#F5DC8E] shrink-0">
+      <div
+        className="rounded-md border border-[#E5E2DB] bg-white flex flex-col justify-between overflow-hidden"
+        style={{ borderTopWidth: "2.5px", borderTopColor: accentColor }}
+      >
+        {/* Header Kartu Terang Elegan */}
+        <div className="px-3.5 py-2 border-b border-[#EFECE6] flex items-center justify-between gap-2 bg-[#FCFBFA]">
+          <span
+            className="text-[9px] font-bold uppercase tracking-[0.1em]"
+            style={{ color: slot === 1 ? MIDNIGHT : BRASS_DARK }}
+          >
+            Pilihan {slot} &bull;{" "}
+            {slot === 1 ? "Prioritas Utama" : "Cadangan Strategis"}
+          </span>
+          <span className="px-2 py-0.5 rounded-full text-[8.5px] font-semibold border border-[#E5E2DB] bg-white text-[#374151] tabular-nums shrink-0">
             Klaster {a.klaster}
           </span>
         </div>
@@ -1130,42 +1139,34 @@ export default function LaporanResmiSNBPPage() {
         <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
           {target ? (
             <>
-              {/* Nama Prodi & Kampus */}
               <div>
-                <div className="text-[13px] font-black text-[#0F172A] leading-tight">
+                <div className="text-[13px] font-bold text-[#111827] leading-snug">
                   [{target.jenjang || "S1"}] {target.prodi || "-"}
                 </div>
-                <div className="text-[10.5px] font-semibold text-[#475569]">
+                <div className="text-[10.5px] font-medium text-[#6B7280]">
                   {target.kampus || "-"}
                 </div>
               </div>
 
-              {/* BLOK UTAMA: ESTIMASI PELUANG MENONJOL */}
-              <div
-                className="rounded-xl p-2.5 border space-y-1.5"
-                style={{
-                  backgroundColor: status.bg,
-                  borderColor: status.border,
-                }}
-              >
+              {/* Blok Utama Estimasi Peluang (Latar Putih/Ivory Sangat Tipis) */}
+              <div className="rounded-sm p-2.5 bg-[#FCFBFA] border border-[#E5E2DB] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-600 block">
-                      ESTIMASI PELUANG
+                    <span className="text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#6B7280] block">
+                      Estimasi Peluang
                     </span>
-                    <div className="flex items-baseline gap-1.5 leading-none mt-0.5">
-                      <span
-                        className="text-3xl font-black font-mono tracking-tight"
-                        style={{ color: status.color }}
-                      >
-                        {a.peluang > 0 ? `${a.peluang}%` : "-"}
-                      </span>
-                    </div>
+                    <span
+                      className="text-[28px] font-bold leading-none tabular-nums tracking-tight block mt-0.5"
+                      style={{ color: status.color }}
+                    >
+                      {a.peluang > 0 ? `${a.peluang}%` : "-"}
+                    </span>
                   </div>
                   <span
-                    className="px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wide border shrink-0 bg-white/80"
+                    className="px-2.5 py-0.5 rounded-full text-[9px] font-semibold border shrink-0"
                     style={{
                       color: status.color,
+                      backgroundColor: status.bg,
                       borderColor: status.border,
                     }}
                   >
@@ -1173,10 +1174,10 @@ export default function LaporanResmiSNBPPage() {
                   </span>
                 </div>
 
-                {/* Progress Bar 0-100% */}
-                <div className="w-full h-2.5 bg-white/90 rounded-full overflow-hidden border border-slate-200/80">
+                {/* Progress Bar Tipis 5px */}
+                <div className="w-full h-[5px] bg-[#ECE9E2] rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all"
+                    className="h-full rounded-full"
                     style={{
                       width: `${barWidth}%`,
                       backgroundColor: status.bar,
@@ -1185,71 +1186,71 @@ export default function LaporanResmiSNBPPage() {
                 </div>
               </div>
 
-              {/* Mini-grid Metrik Lengkap */}
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[9.5px] pt-0.5">
-                <div className="flex justify-between gap-1">
-                  <span className="text-slate-500 truncate">
-                    P1{a.p1Name ? ` (${a.p1Name})` : ""}:
+              {/* Rincian Mapel & Bobot 70/30 */}
+              <div className="space-y-1 text-[9.5px] divide-y divide-[#F0EDE6]">
+                <div className="flex justify-between gap-2 pb-1">
+                  <span className="text-[#6B7280] truncate">
+                    P1{a.p1Name ? ` (${a.p1Name})` : ""}
                   </span>
-                  <span className="font-mono font-bold text-[#0F172A] shrink-0">
+                  <span className="font-semibold text-[#111827] tabular-nums shrink-0">
                     {a.avgP1 > 0 ? a.avgP1.toFixed(1) : "-"}
                   </span>
                 </div>
-                <div className="flex justify-between gap-1">
-                  <span className="text-slate-500 truncate">
-                    P2{a.p2Name ? ` (${a.p2Name})` : ""}:
+                <div className="flex justify-between gap-2 py-1">
+                  <span className="text-[#6B7280] truncate">
+                    P2{a.p2Name ? ` (${a.p2Name})` : ""}
                   </span>
-                  <span className="font-mono font-bold text-[#0F172A] shrink-0">
+                  <span className="font-semibold text-[#111827] tabular-nums shrink-0">
                     {a.avgP2 > 0 ? a.avgP2.toFixed(1) : "-"}
                   </span>
                 </div>
-                <div className="flex justify-between gap-1">
-                  <span className="text-slate-500">70% Pendukung (IRT):</span>
-                  <span className="font-mono font-bold text-[#0E2F5A] shrink-0">
-                    {a.kontribusiPendukung > 0
-                      ? `${a.kontribusiPendukung.toFixed(1)}`
-                      : "-"}
+                <div className="flex justify-between gap-2 py-1">
+                  <span className="text-[#6B7280]">
+                    70% Pendukung (IRT) / 30% TKA
                   </span>
-                </div>
-                <div className="flex justify-between gap-1">
-                  <span className="text-slate-500">30% Skor TKA:</span>
-                  <span className="font-mono font-bold text-[#8A6914] shrink-0">
-                    {a.kontribusiTKA > 0 ? a.kontribusiTKA.toFixed(1) : "-"}
+                  <span className="font-semibold text-[#14213D] tabular-nums shrink-0">
+                    {a.kontribusiPendukung > 0
+                      ? a.kontribusiPendukung.toFixed(1)
+                      : "-"}{" "}
+                    <span className="text-[#9CA3AF]">/</span>{" "}
+                    <span className="text-[#8A6520]">
+                      {a.kontribusiTKA > 0 ? a.kontribusiTKA.toFixed(1) : "-"}
+                    </span>
                   </span>
                 </div>
               </div>
 
               {/* Modal vs Ambang vs Gap */}
-              <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[9.5px] pt-1 border-t border-slate-100">
-                <div className="rounded-lg bg-[#F4F7FB] py-1 px-1">
-                  <span className="text-slate-500 block text-[8px] uppercase">
+              <div className="grid grid-cols-3 divide-x divide-[#E5E2DB] border-y border-[#E5E2DB] py-1.5 text-center tabular-nums">
+                <div className="px-1">
+                  <span className="text-[7.8px] uppercase tracking-[0.06em] text-[#6B7280] block">
                     Modal 70/30
                   </span>
-                  <strong className="text-[#0E2F5A] text-xs">
+                  <strong className="text-[12px] font-bold text-[#14213D]">
                     {a.modalSNBP > 0 ? a.modalSNBP : "-"}
                   </strong>
                 </div>
-                <div className="rounded-lg bg-[#FDF8EB] py-1 px-1">
-                  <span className="text-slate-600 block text-[8px] uppercase">
+                <div className="px-1">
+                  <span className="text-[7.8px] uppercase tracking-[0.06em] text-[#6B7280] block">
                     Ambang Est.
                   </span>
-                  <strong className="text-[#8A6914] text-xs">
+                  <strong className="text-[12px] font-bold text-[#8A6520]">
                     {a.ambangEst > 0 ? a.ambangEst : "-"}
                   </strong>
                 </div>
-                <div className="rounded-lg bg-slate-50 border border-slate-200/80 py-1 px-1">
-                  <span className="text-slate-500 block text-[8px] uppercase">
+                <div className="px-1">
+                  <span className="text-[7.8px] uppercase tracking-[0.06em] text-[#6B7280] block">
                     Selisih (Gap)
                   </span>
                   <strong
-                    className="text-xs"
+                    className="text-[12px] font-bold"
                     style={{
                       color:
                         a.gap === null
                           ? "#64748B"
                           : a.gap >= 0
-                          ? "#1D6F5A"
-                          : "#9F1239",
+                          ? "#1F5E4B"
+                          : "#842537",
                     }}
                   >
                     {a.gap === null
@@ -1260,42 +1261,43 @@ export default function LaporanResmiSNBPPage() {
               </div>
 
               {/* Keketatan, Daya Tampung, Peminat & Tren */}
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[9.5px] pt-1 border-t border-slate-100 text-slate-600 font-mono">
-                <span>
-                  Keketatan:{" "}
-                  <strong className="text-[#0F172A]">
-                    {a.itk > 0 ? `${a.itk.toFixed(2)}%` : "-"}
-                  </strong>
-                  {a.rasioPeminat > 0 ? ` (1:${a.rasioPeminat})` : ""}
-                </span>
-                <span className="text-right">
-                  Kuota:{" "}
-                  <strong className="text-[#0F172A]">
-                    {a.dayaTampung > 0 ? a.dayaTampung : "-"}
-                  </strong>{" "}
-                  | Minat:{" "}
-                  <strong className="text-[#0F172A]">
-                    {a.peminat > 0 ? a.peminat : "-"}
-                  </strong>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-[9.5px] pt-1 border-t border-slate-100">
-                <span className="text-slate-500 font-medium">
-                  Tren Mapel Pendukung (S5 vs S1):
-                </span>
-                <span className="inline-flex items-center gap-1 font-mono font-bold text-[#0F172A]">
-                  {renderTrendIcon(a.trenLabel)}
+              <div className="space-y-1 text-[9.2px] text-[#4B5563]">
+                <div className="flex justify-between gap-2 tabular-nums">
                   <span>
-                    {a.trenLabel === "-" || a.trenDelta === null
-                      ? "-"
-                      : `${a.trenLabel} (${a.trenDelta >= 0 ? "+" : ""}${a.trenDelta.toFixed(1)})`}
+                    Keketatan:{" "}
+                    <strong className="text-[#111827]">
+                      {a.itk > 0 ? `${a.itk.toFixed(2)}%` : "-"}
+                    </strong>
+                    {a.rasioPeminat > 0 ? ` (1 : ${a.rasioPeminat})` : ""}
                   </span>
-                </span>
+                  <span>
+                    Kuota{" "}
+                    <strong className="text-[#111827]">
+                      {a.dayaTampung > 0 ? a.dayaTampung : "-"}
+                    </strong>{" "}
+                    &bull; Peminat{" "}
+                    <strong className="text-[#111827]">
+                      {a.peminat > 0 ? a.peminat : "-"}
+                    </strong>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#6B7280]">
+                    Tren Mapel Pendukung (S5 vs S1)
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#111827] tabular-nums">
+                    {renderTrendIcon(a.trenLabel)}
+                    <span>
+                      {a.trenLabel === "-" || a.trenDelta === null
+                        ? "-"
+                        : `${a.trenLabel} (${a.trenDelta >= 0 ? "+" : ""}${a.trenDelta.toFixed(1)})`}
+                    </span>
+                  </span>
+                </div>
               </div>
             </>
           ) : (
-            <div className="py-12 text-center text-xs text-slate-500 italic">
+            <div className="py-12 text-center text-xs text-[#6B7280] italic">
               Program studi pilihan {slot} belum dipilih.
             </div>
           )}
@@ -1305,7 +1307,7 @@ export default function LaporanResmiSNBPPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E8EEF5] py-6 px-3 sm:px-6 font-sans text-slate-800 print:bg-white print:p-0">
+    <div className="min-h-screen bg-[#ECE8E0] py-6 px-3 sm:px-6 font-sans text-[#374151] print:bg-white print:p-0">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -1341,27 +1343,27 @@ export default function LaporanResmiSNBPPage() {
       />
 
       {/* ACTION BAR ATAS (NO PRINT) */}
-      <div className="max-w-[210mm] mx-auto mb-5 bg-white rounded-2xl border border-slate-200 p-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm no-print text-left">
+      <div className="max-w-[210mm] mx-auto mb-5 bg-white rounded-md border border-[#E5E2DB] p-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs no-print text-left">
         <button
           type="button"
           onClick={() => router.push("/snbp")}
-          className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-[#F4F7FB] text-[#0E2F5A] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-sm border border-[#D6D0C4] hover:bg-[#F9F7F3] text-[#14213D] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali Edit Rapor</span>
         </button>
 
         <div className="flex items-center gap-3">
-          <span className="text-[11px] text-slate-500 font-medium hidden sm:inline">
-            2 Lembar A4 &bull; Nama, Catatan, NBM &amp; TTD dapat diedit sebelum
-            cetak
+          <span className="text-[11px] text-[#6B7280] font-medium hidden sm:inline">
+            2 Lembar A4 &bull; Nama, Tanggal, Catatan &amp; Pengesahan dapat
+            diedit sebelum cetak
           </span>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-4 py-2 rounded-xl bg-[#0E2F5A] hover:bg-[#163F75] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs border-b-2 border-[#C59B27]"
+            className="px-4 py-2 rounded-sm bg-[#14213D] hover:bg-[#1E3158] text-white font-semibold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
           >
-            <Printer className="w-3.5 h-3.5 text-[#D4A943]" />
+            <Printer className="w-3.5 h-3.5 text-[#DFCFA8]" />
             <span>Cetak Laporan PDF (2 Hal. A4)</span>
           </button>
         </div>
@@ -1370,70 +1372,103 @@ export default function LaporanResmiSNBPPage() {
       {/* ============================================================ */}
       {/* LEMBAR 1 — RINGKASAN EKSEKUTIF & ESTIMASI PELUANG PTN        */}
       {/* ============================================================ */}
-      <section className="report-page max-w-[210mm] mx-auto mb-6 bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-[10mm] flex flex-col justify-between gap-4 text-left">
+      <section className="report-page max-w-[210mm] mx-auto mb-6 bg-white rounded-sm border border-[#E5E2DB] shadow-xl p-6 sm:p-[10mm] flex flex-col justify-between gap-4 text-left">
         <div className="space-y-4">
-          {/* 1. KOP SURAT RESMI DUAL-LOGO (GARIS GANDA NAVY & EMAS) */}
-          <div className="pb-2.5 border-b-[3px] border-[#0E2F5A] relative">
-            <div className="flex items-center justify-between gap-3 text-center">
+          {/* 1. KOP SURAT RESMI DUAL-LOGO (EDITORIAL SERIF + SUB-BAR TIM-PTN) */}
+          <header>
+            <div className="flex items-center justify-between gap-3 text-center pb-2.5">
               <img
                 src="/logo.png"
                 alt="Logo SMA Muhammadiyah 18 Jakarta"
-                className="w-16 h-16 sm:w-[70px] sm:h-[70px] object-contain shrink-0"
+                className="w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] object-contain shrink-0"
               />
-              <div className="flex-1 min-w-0 space-y-0.5">
-                <div className="text-[9px] sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-                  MAJELIS PENDIDIKAN DASAR DAN MENENGAH DAN PENDIDIKAN NONFORMAL
+              <div className="flex-1 min-w-0">
+                <div className="font-serif text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.06em] text-[#14213D] leading-tight">
+                  MAJLIS PENDIDIKAN DASAR DAN MENENGAH
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-                  PIMPINAN CABANG MUHAMMADIYAH KEBAYORAN LAMA
+                <div className="font-serif text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.04em] text-[#14213D] leading-tight mt-0.5">
+                  PIMPINAN DAERAH MUHAMMADIYAH JAKARTA SELATAN
                 </div>
-                <h1 className="text-base sm:text-[21px] font-black text-[#0E2F5A] tracking-tight uppercase leading-tight">
-                  SMA MUHAMMADIYAH 18 JAKARTA
+                <h1 className="font-serif text-[15px] sm:text-[19px] font-bold uppercase tracking-[0.02em] text-[#14213D] leading-tight mt-1">
+                  SMA MUHAMMADIYAH 18 TERAKREDITASI &quot;A&quot;
                 </h1>
-                <div className="text-[9.5px] sm:text-[10px] font-bold font-mono text-[#8A6914] uppercase tracking-wider">
-                  TIM PTN &mdash; SCHOOL OF CHAMPION
-                </div>
-                <p className="text-[9px] sm:text-[9.5px] text-slate-600">
-                  Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan
+                <p className="font-sans text-[8.8px] sm:text-[9.2px] text-[#374151] leading-snug mt-1">
+                  Alamat : Jalan Panjang Cipulir Kebayoran Lama Jakarta Selatan
+                  12230 &bull; Telp/Fax. 7229192
+                </p>
+                <p className="font-sans text-[8.4px] sm:text-[8.8px] text-[#4B5563] leading-snug">
+                  Website : https://smamuh18jakarta.sch.id/ &bull; E-mail :
+                  smumuh18@gmail.com
                 </p>
               </div>
               <img
                 src="/logo-tim-ptn.png"
                 alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
-                className="w-16 h-16 sm:w-[70px] sm:h-[70px] object-contain rounded-full shrink-0"
+                className="w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] object-contain rounded-full shrink-0"
               />
             </div>
-            <div
-              className="absolute left-0 right-0 -bottom-[6px] h-[2px]"
-              style={{ backgroundColor: GOLD }}
-            />
-          </div>
 
-          {/* 2. BANNER IDENTITAS SISWA (NAVY + STRIP EMAS KIRI) */}
+            {/* Sub-bar TIM-PTN dengan hairline emas kiri & kanan */}
+            <div className="flex items-center gap-3 pb-2">
+              <div
+                className="h-[1px] flex-1"
+                style={{ backgroundColor: BRASS_LINE }}
+              />
+              <span
+                className="font-sans text-[9px] font-bold uppercase tracking-[0.18em] shrink-0"
+                style={{ color: BRASS_DARK }}
+              >
+                TIM-PTN &nbsp;&bull;&nbsp; SCHOOL OF CHAMPION
+              </span>
+              <div
+                className="h-[1px] flex-1"
+                style={{ backgroundColor: BRASS_LINE }}
+              />
+            </div>
+
+            {/* Garis Ganda Klasik Resmi (2.5px Midnight + 2px putih + 1px Brass) */}
+            <div
+              className="w-full"
+              style={{
+                borderTop: `2.5px solid ${MIDNIGHT}`,
+                height: "2px",
+                backgroundColor: "#FFFFFF",
+                borderBottom: `1px solid ${BRASS}`,
+                boxSizing: "content-box",
+              }}
+            />
+          </header>
+
+          {/* 2. MASTHEAD IDENTITAS SISWA (EDITORIAL TERANG, WARM IVORY) */}
           <div
-            className="mt-1 rounded-xl text-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-l-[5px]"
-            style={{ backgroundColor: NAVY, borderLeftColor: GOLD_LIGHT }}
+            className="rounded-sm px-4 py-3 space-y-2"
+            style={{
+              backgroundColor: IVORY,
+              borderTop: `2px solid ${MIDNIGHT}`,
+              borderBottom: `1px solid ${STONE}`,
+            }}
           >
-            <div className="space-y-1 flex-1 min-w-0">
-              <div className="font-mono text-[9.5px] text-[#F5DC8E] font-bold uppercase tracking-wider">
-                Laporan Eksekutif Pemetaan SNBP 2026
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[10.5px] text-slate-300 uppercase shrink-0">
-                  NAMA:
+            <div
+              className="text-[8.5px] font-bold uppercase tracking-[0.18em]"
+              style={{ color: BRASS }}
+            >
+              Laporan Eksekutif Pemetaan SNBP 2026
+            </div>
+
+            <input
+              type="text"
+              value={namaSiswaEdit}
+              onChange={(e) => setNamaSiswaEdit(e.target.value.toUpperCase())}
+              placeholder="NAMA LENGKAP SISWA"
+              aria-label="Nama Lengkap Siswa"
+              className="font-serif text-[20px] sm:text-[22px] font-bold uppercase tracking-[0.02em] text-[#14213D] placeholder:text-[#9CA3AF] bg-transparent border-b border-dashed border-[#D6D0C4] focus:border-[#14213D] focus:outline-none w-full leading-tight"
+            />
+
+            <div className="flex flex-wrap items-center gap-y-1 text-[10px] text-[#374151] pt-0.5">
+              <div className="flex items-center gap-1.5 pr-3">
+                <span className="text-[#6B7280] uppercase text-[8.5px] font-semibold tracking-[0.08em]">
+                  Kelas
                 </span>
-                <input
-                  type="text"
-                  value={namaSiswaEdit}
-                  onChange={(e) =>
-                    setNamaSiswaEdit(e.target.value.toUpperCase())
-                  }
-                  placeholder="NAMA LENGKAP SISWA"
-                  className="font-black text-base uppercase tracking-wide bg-transparent text-white placeholder:text-slate-300/60 border-b border-[#D4A943]/60 focus:outline-none focus:border-[#D4A943] w-full sm:w-80"
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-slate-100 font-mono">
-                <span className="text-slate-300">KELAS:</span>
                 <input
                   type="text"
                   value={kelasSiswaEdit}
@@ -1441,71 +1476,84 @@ export default function LaporanResmiSNBPPage() {
                     setKelasSiswaEdit(e.target.value.toUpperCase())
                   }
                   placeholder="XII-1"
-                  className="font-bold uppercase tracking-wide bg-transparent text-white placeholder:text-slate-300/60 border-b border-[#D4A943]/60 focus:outline-none w-20"
+                  aria-label="Kelas Siswa"
+                  className="font-semibold text-[#111827] uppercase bg-transparent border-b border-dashed border-[#D6D0C4] focus:border-[#14213D] focus:outline-none w-16 tabular-nums"
                 />
-                <span>&bull; RUMPUN: {rumpun}</span>
-                <span>
-                  &bull; PERINGKAT: {rankingParalel ? `#${rankingParalel}` : "-"}
+              </div>
+              <div className="border-l border-[#D6D0C4] px-3 flex items-center gap-1.5">
+                <span className="text-[#6B7280] uppercase text-[8.5px] font-semibold tracking-[0.08em]">
+                  Rumpun
+                </span>
+                <span className="font-semibold text-[#111827]">{rumpun}</span>
+              </div>
+              <div className="border-l border-[#D6D0C4] px-3 flex items-center gap-1.5">
+                <span className="text-[#6B7280] uppercase text-[8.5px] font-semibold tracking-[0.08em]">
+                  Peringkat
+                </span>
+                <span className="font-semibold text-[#111827] tabular-nums">
+                  {rankingParalel ? `#${rankingParalel}` : "-"}
+                </span>
+              </div>
+              <div className="border-l border-[#D6D0C4] pl-3 flex items-center gap-1.5">
+                <span className="text-[#6B7280] uppercase text-[8.5px] font-semibold tracking-[0.08em]">
+                  Tanggal Konsultasi
+                </span>
+                <span className="font-semibold text-[#111827] tabular-nums">
+                  {tanggalDisplay}
                 </span>
               </div>
             </div>
-            <div className="text-left sm:text-right shrink-0 border-t sm:border-t-0 sm:border-l border-white/15 pt-2 sm:pt-0 sm:pl-4">
-              <span className="text-[9px] text-[#F5DC8E] font-mono block uppercase tracking-wider">
-                Tanggal Konsultasi
-              </span>
-              <span className="font-mono font-bold text-xs">{tanggal}</span>
-            </div>
           </div>
 
-          {/* 3. GRID 4 KARTU KPI RINGKAS */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-xl bg-[#F4F7FB] border border-slate-200 border-t-[3px] border-t-[#0E2F5A] p-2.5">
-              <span className="text-[9px] font-mono font-bold text-slate-500 uppercase block">
+          {/* 3. PITA 4 KPI EDITORIAL MENYATU */}
+          <div className="border-y border-[#E5E2DB] bg-white grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E2DB]">
+            <div className="py-2.5 px-3 text-center">
+              <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[#6B7280] block">
                 Indeks Eligible
               </span>
-              <span className="text-xl font-black font-mono text-[#0E2F5A] block leading-tight mt-0.5">
+              <span className="text-[20px] font-bold text-[#14213D] tabular-nums leading-tight block mt-0.5">
                 {indeksEligible > 0 ? indeksEligible.toFixed(1) : "-"}
               </span>
-              <span className="text-[8.5px] text-slate-500 italic block">
+              <span className="text-[8px] text-[#6B7280] block">
                 Referensi sekolah
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#FDF8EB] border border-[#E7D39A] border-t-[3px] border-t-[#C59B27] p-2.5">
-              <span className="text-[9px] font-mono font-bold text-[#8A6914] uppercase block">
+            <div className="py-2.5 px-3 text-center">
+              <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[#6B7280] block">
                 Skor TKA
               </span>
-              <span className="text-xl font-black font-mono text-[#0E2F5A] block leading-tight mt-0.5">
+              <span className="text-[20px] font-bold text-[#14213D] tabular-nums leading-tight block mt-0.5">
                 {skorTKA > 0 ? skorTKA : "-"}
               </span>
-              <span className="text-[8.5px] text-slate-600 block">
+              <span className="text-[8px] text-[#6B7280] block">
                 Skala 200–800 (30%)
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#F4F7FB] border border-slate-200 border-t-[3px] border-t-[#0E2F5A] p-2.5">
-              <span className="text-[9px] font-mono font-bold text-slate-500 uppercase block">
+            <div className="py-2.5 px-3 text-center">
+              <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[#6B7280] block">
                 Peringkat Paralel
               </span>
-              <span className="text-xl font-black font-mono text-[#0E2F5A] block leading-tight mt-0.5">
+              <span className="text-[20px] font-bold text-[#14213D] tabular-nums leading-tight block mt-0.5">
                 {rankingParalel ? `#${rankingParalel}` : "-"}
               </span>
-              <span className="text-[8.5px] text-slate-500 block">
+              <span className="text-[8px] text-[#6B7280] block">
                 Rumpun {rumpun}
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#F4F7FB] border border-slate-200 border-t-[3px] border-t-[#C59B27] p-2.5">
-              <span className="text-[9px] font-mono font-bold text-slate-500 uppercase block">
+            <div className="py-2.5 px-3 text-center">
+              <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[#6B7280] block">
                 Kelengkapan Data
               </span>
               <span
-                className="text-sm font-black block leading-tight mt-1.5"
-                style={{ color: isDataLengkap ? "#1D6F5A" : "#A16207" }}
+                className="text-[13.5px] font-bold leading-tight block mt-2"
+                style={{ color: isDataLengkap ? "#1F5E4B" : "#935E11" }}
               >
                 {isDataLengkap ? "Lengkap" : "Perlu Dilengkapi"}
               </span>
-              <span className="text-[8.5px] text-slate-500 block">
+              <span className="text-[8px] text-[#6B7280] block mt-0.5">
                 Formula 70% + 30%
               </span>
             </div>
@@ -1513,82 +1561,83 @@ export default function LaporanResmiSNBPPage() {
 
           {/* 4. PANEL ANALISIS & ESTIMASI PELUANG MASUK PTN */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-              <h2 className="text-[11px] font-black text-[#0E2F5A] font-mono uppercase flex items-center gap-1.5 tracking-wide">
-                <Target className="w-3.5 h-3.5 text-[#C59B27]" />
-                <span>
-                  Analisis &amp; Estimasi Peluang Masuk PTN (70% Mapel Pendukung
-                  + 30% TKA)
-                </span>
+            <div className="flex items-baseline justify-between border-b border-[#E5E2DB] pb-1">
+              <h2 className="text-[10.5px] font-bold text-[#14213D] uppercase tracking-[0.08em]">
+                Analisis &amp; Estimasi Peluang Masuk PTN
               </h2>
+              <span className="text-[8.5px] text-[#6B7280]">
+                Bobot internal: 70% 2 mapel pendukung + 30% skor TKA
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {renderProbabilityCard(1, target1, a1)}
               {renderProbabilityCard(2, target2, a2)}
             </div>
           </div>
 
-          {/* 5. GRAFIK BATANG SVG: MODAL SISWA (70/30) VS AMBANG EST. */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10.5px] font-black text-[#0E2F5A] font-mono uppercase flex items-center gap-1.5">
-                <BarChart3 className="w-3.5 h-3.5 text-[#C59B27]" />
-                <span>Perbandingan Modal Siswa (70/30) vs Ambang Estimasi</span>
+          {/* 5. GRAFIK BATANG SVG: MODAL SISWA VS AMBANG ESTIMASI */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DB] pb-1">
+              <span className="text-[10px] font-bold text-[#14213D] uppercase tracking-[0.08em]">
+                Perbandingan Modal Siswa (70/30) vs Ambang Estimasi
               </span>
-              <div className="flex items-center gap-3 text-[9.5px] font-semibold text-slate-600">
-                <span className="inline-flex items-center gap-1">
+              <div className="flex items-center gap-4 text-[8.8px] font-medium text-[#4B5563]">
+                <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="w-2.5 h-2.5 rounded-sm inline-block"
-                    style={{ backgroundColor: NAVY }}
+                    className="w-2.5 h-2.5 rounded-[2px] inline-block"
+                    style={{ backgroundColor: MIDNIGHT }}
                   />
                   Modal 70/30
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="w-2.5 h-2.5 rounded-sm inline-block"
-                    style={{ backgroundColor: GOLD }}
+                    className="w-2.5 h-2.5 rounded-[2px] inline-block"
+                    style={{ backgroundColor: BRASS }}
                   />
                   Ambang Est.
                 </span>
               </div>
             </div>
 
-            <ScoreVsThresholdSVG
-              items={[
-                {
-                  label: "Pilihan 1",
-                  sublabel: target1 ? `${target1.prodi} (${target1.kampus})` : "",
-                  modal: a1.modalSNBP,
-                  ambang: a1.ambangEst,
-                  hasTarget: Boolean(target1),
-                },
-                {
-                  label: "Pilihan 2",
-                  sublabel: target2 ? `${target2.prodi} (${target2.kampus})` : "",
-                  modal: a2.modalSNBP,
-                  ambang: a2.ambangEst,
-                  hasTarget: Boolean(target2),
-                },
-              ]}
-            />
+            <div className="pt-1">
+              <ScoreVsThresholdSVG
+                items={[
+                  {
+                    label: "Pilihan 1",
+                    sublabel: target1
+                      ? `${target1.prodi} (${target1.kampus})`
+                      : "",
+                    modal: a1.modalSNBP,
+                    ambang: a1.ambangEst,
+                    hasTarget: Boolean(target1),
+                  },
+                  {
+                    label: "Pilihan 2",
+                    sublabel: target2
+                      ? `${target2.prodi} (${target2.kampus})`
+                      : "",
+                    modal: a2.modalSNBP,
+                    ambang: a2.ambangEst,
+                    hasTarget: Boolean(target2),
+                  },
+                ]}
+              />
+            </div>
           </div>
 
           {/* 6. KOTAK STRATEGI PILIHAN & PERINGATAN URUTAN */}
           <div
-            className="rounded-xl p-3 border space-y-1.5 text-[10.5px]"
+            className="rounded-sm px-4 py-3 space-y-1.5 text-[9.5px]"
             style={{
-              backgroundColor: showUrutanWarning ? GOLD_SOFT : "#F4F7FB",
-              borderColor: showUrutanWarning ? GOLD_LIGHT : "#CBD5E1",
-              borderLeftWidth: "4px",
-              borderLeftColor: showUrutanWarning ? GOLD : NAVY,
+              backgroundColor: showUrutanWarning ? "#FBF9F4" : IVORY,
+              border: `1px solid ${showUrutanWarning ? "#E5DEC8" : STONE}`,
+              borderLeft: `3px solid ${showUrutanWarning ? BRASS : MIDNIGHT}`,
             }}
           >
-            <div className="flex items-center gap-1.5 font-mono font-bold uppercase text-[10px] text-[#0E2F5A]">
-              {showUrutanWarning ? (
-                <AlertTriangle className="w-3.5 h-3.5 text-[#A16207] shrink-0" />
-              ) : (
-                <Award className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
+            <div className="flex items-center gap-1.5 font-bold uppercase tracking-[0.1em] text-[8.5px] text-[#14213D]">
+              {showUrutanWarning && (
+                <AlertTriangle className="w-3 h-3 text-[#935E11] shrink-0" />
               )}
               <span>
                 {showUrutanWarning
@@ -1596,7 +1645,7 @@ export default function LaporanResmiSNBPPage() {
                   : "Strategi Pilihan & Rekomendasi Jalur"}
               </span>
             </div>
-            <ul className="space-y-1 text-[#0F172A] leading-snug list-disc pl-4">
+            <ul className="space-y-1 text-[#374151] leading-[1.45] list-disc pl-4">
               {strategiLines.map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
@@ -1604,60 +1653,67 @@ export default function LaporanResmiSNBPPage() {
           </div>
         </div>
 
-        {/* 7. FOOTER LEMBAR 1 */}
-        <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] font-mono text-slate-500">
-          <span>
-            TIM PTN SMA Muhammadiyah 18 Jakarta &bull; Dokumen Pemetaan Internal
-          </span>
-          <span className="font-bold text-[#0E2F5A]">Halaman 1 dari 2</span>
-        </div>
+        {/* 7. FOOTER HALAMAN 1 (IDENTIK DENGAN HALAMAN 2) */}
+        <ReportFooter pageNumber={1} />
       </section>
 
       {/* ============================================================ */}
       {/* LEMBAR 2 — GRAFIK TREN, PROFIL MAPEL & PENGESAHAN            */}
       {/* ============================================================ */}
-      <section className="report-page max-w-[210mm] mx-auto bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-[10mm] flex flex-col justify-between gap-3.5 text-left">
-        <div className="space-y-3.5">
-          {/* 1. HEADER LANJUTAN MINIMALIS */}
-          <div
-            className="rounded-xl px-3.5 py-2.5 text-white flex items-center justify-between gap-3 border-b-[3px]"
-            style={{ backgroundColor: NAVY, borderBottomColor: GOLD }}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src="/logo-tim-ptn.png"
-                alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
-                className="w-8 h-8 object-contain rounded-full bg-white p-0.5 shrink-0"
-              />
-              <div className="min-w-0">
-                <div className="text-[11px] font-black uppercase tracking-wide truncate">
-                  Lampiran Analisis Akademik &amp; Tren Rapor
+      <section className="report-page max-w-[210mm] mx-auto bg-white rounded-sm border border-[#E5E2DB] shadow-xl p-6 sm:p-[10mm] flex flex-col justify-between gap-3.5 text-left">
+        <div className="space-y-4">
+          {/* 1. EDITORIAL RUNNING HEADER PUTIH BERSIH */}
+          <header>
+            <div className="flex items-center justify-between gap-3 pb-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/logo-tim-ptn.png"
+                  alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+                  className="w-9 h-9 object-contain rounded-full shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="font-serif text-[14px] sm:text-[15.5px] font-bold text-[#14213D] leading-tight truncate">
+                    Lampiran Analisis Akademik &amp; Tren Rapor
+                  </div>
+                  <div className="text-[8.5px] font-medium uppercase tracking-[0.12em] text-[#8A6520] truncate">
+                    TIM-PTN &bull; SMA Muhammadiyah 18 Jakarta
+                  </div>
                 </div>
-                <div className="text-[9px] font-mono text-[#F5DC8E] truncate">
-                  SMA MUHAMMADIYAH 18 JAKARTA &bull; SCHOOL OF CHAMPION
+              </div>
+              <div className="text-right text-[9.5px] shrink-0 leading-snug">
+                <div className="font-serif font-bold text-[#14213D] uppercase">
+                  {namaSiswaEdit || "SISWA PESERTA"}
+                </div>
+                <div className="text-[#6B7280] tabular-nums">
+                  Kelas {kelasSiswaEdit || "-"} &bull;{" "}
+                  <span className="font-semibold text-[#14213D]">
+                    Hal. 2 / 2
+                  </span>
                 </div>
               </div>
             </div>
-            <div className="text-right font-mono text-[9.5px] shrink-0">
-              <div className="font-bold text-white uppercase">
-                {namaSiswaEdit || "SISWA PESERTA"}
-              </div>
-              <div className="text-slate-300">
-                Kelas: {kelasSiswaEdit || "-"} &bull;{" "}
-                <span className="text-[#F5DC8E] font-bold">Hal. 2 / 2</span>
-              </div>
-            </div>
-          </div>
+            {/* Garis Ganda Tipis (1.5px Midnight + 2px putih + 1px Brass) */}
+            <div
+              className="w-full"
+              style={{
+                borderTop: `1.5px solid ${MIDNIGHT}`,
+                height: "2px",
+                backgroundColor: "#FFFFFF",
+                borderBottom: `1px solid ${BRASS}`,
+                boxSizing: "content-box",
+              }}
+            />
+          </header>
 
-          {/* 2. GRAFIK GARIS TREN NILAI RAPOR S1-S5 (PURE SVG) */}
-          <div className="space-y-1.5">
-            <h2 className="text-[10.5px] font-black text-[#0E2F5A] font-mono uppercase tracking-wide border-b border-slate-200 pb-1">
+          {/* 2. GRAFIK GARIS TREN NILAI RAPOR S1–S5 */}
+          <div className="space-y-2">
+            <h2 className="text-[10px] font-bold text-[#14213D] uppercase tracking-[0.08em] border-b border-[#E5E2DB] pb-1">
               1. Tren Nilai Rapor Semester 1–5 (Mapel Pendukung vs Indeks
               Eligible)
             </h2>
 
             {pairsAreDifferent ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TrendLineChartSVG
                   title="Tren Pilihan 1"
                   p1Label={a1.p1Name}
@@ -1697,139 +1753,165 @@ export default function LaporanResmiSNBPPage() {
 
           {/* 3. GRAFIK BATANG HORIZONTAL: PROFIL KEKUATAN PER MAPEL */}
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-1">
-              <h2 className="text-[10.5px] font-black text-[#0E2F5A] font-mono uppercase tracking-wide">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DB] pb-1">
+              <h2 className="text-[10px] font-bold text-[#14213D] uppercase tracking-[0.08em]">
                 2. Profil Kekuatan per Mata Pelajaran
               </h2>
-              <div className="flex items-center gap-3 text-[9px] text-slate-600">
-                <span className="inline-flex items-center gap-1">
+              <div className="flex items-center gap-3.5 text-[8.5px] text-[#4B5563]">
+                <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="w-2.5 h-2 rounded-xs inline-block"
-                    style={{ backgroundColor: NAVY }}
+                    className="w-2.5 h-2 rounded-[1.5px] inline-block"
+                    style={{ backgroundColor: MIDNIGHT }}
                   />
                   Mapel Pendukung
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="w-2.5 h-2 rounded-xs inline-block"
-                    style={{ backgroundColor: SLATE_LINE }}
+                    className="w-2.5 h-2 rounded-[1.5px] inline-block bg-[#8B95A5]"
+                    style={{ opacity: 0.72 }}
                   />
                   Mapel Lainnya
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="w-3 border-t-2 border-dashed inline-block"
-                    style={{ borderColor: GOLD }}
+                    className="w-3.5 border-t-2 border-dashed inline-block"
+                    style={{ borderColor: BRASS }}
                   />
                   Indeks Eligible
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white px-2 py-1.5">
-              <SubjectStrengthBarSVG
-                rows={subjectRows.map((r) => ({
-                  id: r.id,
-                  name: r.name,
-                  avg: r.avg,
-                  isPendukung: r.isPendukung,
-                }))}
-                eligibleAvg={indeksEligible}
-              />
-            </div>
+            <SubjectStrengthBarSVG
+              rows={subjectRows.map((r) => ({
+                id: r.id,
+                name: r.name,
+                avg: r.avg,
+                isPendukung: r.isPendukung,
+              }))}
+              eligibleAvg={indeksEligible}
+            />
           </div>
 
-          {/* 4. TABEL REKAPITULASI NILAI RAPOR S1-S5 */}
-          <div className="space-y-1">
-            <div
-              className="px-3 py-1.5 rounded-t-xl text-white flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold font-mono"
-              style={{ backgroundColor: NAVY }}
-            >
-              <span>3. REKAPITULASI NILAI RAPOR SEMESTER 1–5</span>
-              <span className="text-[#F5DC8E]">
+          {/* 4. TABEL REKAPITULASI NILAI RAPOR S1–S5 (GARIS HORIZONTAL SAJA) */}
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[10px] font-bold text-[#14213D] uppercase tracking-[0.08em]">
+                3. Rekapitulasi Nilai Rapor Semester 1–5
+              </h2>
+              <span className="text-[8.8px] text-[#4B5563] tabular-nums">
                 Indeks Eligible:{" "}
-                {indeksEligible > 0 ? indeksEligible.toFixed(1) : "-"}
+                <strong className="text-[#14213D]">
+                  {indeksEligible > 0 ? indeksEligible.toFixed(1) : "-"}
+                </strong>
               </span>
             </div>
 
-            <div className="border border-slate-200 rounded-b-xl overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-[10px]">
-                <thead className="bg-[#F4F7FB] text-[9px] font-mono font-bold text-[#0E2F5A] border-b border-slate-200">
-                  <tr>
-                    <th className="px-2 py-1.5">MATA PELAJARAN</th>
-                    <th className="px-1.5 py-1.5 text-center">SMT 1</th>
-                    <th className="px-1.5 py-1.5 text-center">SMT 2</th>
-                    <th className="px-1.5 py-1.5 text-center">SMT 3</th>
-                    <th className="px-1.5 py-1.5 text-center">SMT 4</th>
-                    <th
-                      className="px-1.5 py-1.5 text-center font-bold text-[#8A6914]"
-                      style={{ backgroundColor: GOLD_SOFT }}
-                    >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[540px] text-left text-[9.5px] border-collapse">
+                <thead>
+                  <tr
+                    className="text-white text-[8.2px] uppercase tracking-[0.08em]"
+                    style={{ backgroundColor: MIDNIGHT }}
+                  >
+                    <th className="px-2.5 py-2 font-semibold">
+                      Mata Pelajaran
+                    </th>
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      SMT 1
+                    </th>
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      SMT 2
+                    </th>
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      SMT 3
+                    </th>
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      SMT 4
+                    </th>
+                    <th className="px-1.5 py-2 text-center font-semibold text-[#F2DFB3]">
                       SMT 5
                     </th>
-                    <th className="px-1.5 py-1.5 text-center bg-[#EBF0F7] text-[#0E2F5A]">
-                      RERATA
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      Rerata
                     </th>
-                    <th className="px-1.5 py-1.5 text-center">Δ (S5–S1)</th>
-                    <th className="px-2 py-1.5 text-center">PERAN</th>
+                    <th className="px-1.5 py-2 text-center font-semibold">
+                      Δ (S5–S1)
+                    </th>
+                    <th className="px-2 py-2 text-center font-semibold">
+                      Peran
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[#EAE6DE] border-b border-[#D6D0C4] text-[#374151]">
                   {subjectRows.length > 0 ? (
-                    subjectRows.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50/70">
-                        <td className="px-2 py-1 font-bold text-[#0F172A]">
+                    subjectRows.map((row, rIdx) => (
+                      <tr
+                        key={row.id}
+                        style={{
+                          backgroundColor:
+                            rIdx % 2 === 1 ? "#FCFBF8" : "#FFFFFF",
+                        }}
+                      >
+                        <td className="px-2.5 py-1.5 font-semibold text-[#111827]">
                           {row.name}
                         </td>
                         {[0, 1, 2, 3].map((idx) => (
                           <td
                             key={idx}
-                            className="px-1.5 py-1 text-center font-mono"
+                            className="px-1.5 py-1.5 text-center tabular-nums"
                           >
                             {row.vals[idx] > 0 ? row.vals[idx] : "-"}
                           </td>
                         ))}
                         <td
-                          className="px-1.5 py-1 text-center font-mono font-bold text-[#8A6914]"
-                          style={{ backgroundColor: "#FDF8EB88" }}
+                          className="px-1.5 py-1.5 text-center font-semibold text-[#8A6520] tabular-nums"
+                          style={{ backgroundColor: BRASS_TINT }}
                         >
                           {row.vals[4] > 0 ? row.vals[4] : "-"}
                         </td>
-                        <td className="px-1.5 py-1 text-center font-mono font-bold text-[#0E2F5A] bg-[#F4F7FB]">
+                        <td className="px-1.5 py-1.5 text-center font-bold text-[#14213D] tabular-nums">
                           {row.avg > 0 ? row.avg.toFixed(1) : "-"}
                         </td>
-                        <td className="px-1.5 py-1 text-center font-mono font-bold">
+                        <td className="px-1.5 py-1.5 text-center font-semibold tabular-nums">
                           {row.delta === null ? (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-[#9CA3AF]">-</span>
                           ) : (
                             <span
                               style={{
                                 color:
                                   row.delta > 0
-                                    ? "#1D6F5A"
+                                    ? "#1F5E4B"
                                     : row.delta < 0
-                                    ? "#9F1239"
-                                    : "#64748B",
+                                    ? "#842537"
+                                    : "#6B7280",
                               }}
                             >
-                              {row.delta > 0 ? `+${row.delta.toFixed(1)}` : row.delta.toFixed(1)}
+                              {row.delta > 0
+                                ? `+${row.delta.toFixed(1)}`
+                                : row.delta.toFixed(1)}
                             </span>
                           )}
                         </td>
-                        <td className="px-2 py-1 text-center">
+                        <td className="px-2 py-1.5 text-center">
                           {row.roles.length > 0 ? (
-                            <span className="inline-flex flex-wrap justify-center gap-0.5">
+                            <span className="inline-flex flex-wrap justify-center gap-1">
                               {row.roles.map((r) => (
                                 <span
                                   key={r}
-                                  className="px-1 py-0.2 rounded bg-[#0E2F5A] text-[#F5DC8E] font-mono text-[8px] font-bold"
+                                  className="px-1.5 py-0.5 rounded-full text-[7.5px] font-semibold tabular-nums border"
+                                  style={{
+                                    backgroundColor: "#F4F5F8",
+                                    borderColor: "#CBD5E1",
+                                    color: MIDNIGHT,
+                                  }}
                                 >
                                   {r}
                                 </span>
                               ))}
                             </span>
                           ) : (
-                            <span className="text-slate-400 font-mono">-</span>
+                            <span className="text-[#9CA3AF]">-</span>
                           )}
                         </td>
                       </tr>
@@ -1838,7 +1920,7 @@ export default function LaporanResmiSNBPPage() {
                     <tr>
                       <td
                         colSpan={9}
-                        className="p-3 text-center text-slate-500 italic"
+                        className="p-3 text-center text-[#6B7280] italic"
                       >
                         Belum ada data mata pelajaran rapor yang dimasukkan.
                       </td>
@@ -1851,19 +1933,27 @@ export default function LaporanResmiSNBPPage() {
 
           {/* 5. ANALISIS KEKUATAN MAPEL & CATATAN PEMBIMBING BK */}
           <div
-            className="rounded-xl bg-[#F4F7FB] border border-slate-200 border-l-[4px] p-3 space-y-1.5 text-[10.5px]"
-            style={{ borderLeftColor: NAVY }}
+            className="rounded-sm px-4 py-2.5 space-y-1 text-[9.5px]"
+            style={{
+              backgroundColor: "#FCFBF8",
+              borderLeft: `2.5px solid ${MIDNIGHT}`,
+              borderTop: `1px solid ${STONE}`,
+              borderRight: `1px solid ${STONE}`,
+              borderBottom: `1px solid ${STONE}`,
+            }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono font-bold text-[#0E2F5A] uppercase text-[9.5px]">
-              <span>Analisis Kekuatan Mapel &amp; Catatan Pembimbing BK</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[8.5px]">
+              <span className="font-bold uppercase tracking-[0.1em] text-[#14213D]">
+                Catatan Pembimbing BK &amp; Analisis Kekuatan Mapel
+              </span>
               {strongestSubj && weakestSubj && (
-                <span className="text-slate-600 normal-case font-semibold">
+                <span className="text-[#6B7280] tabular-nums">
                   Tertinggi:{" "}
-                  <strong className="text-[#0E2F5A]">
+                  <strong className="text-[#14213D]">
                     {strongestSubj.name} ({strongestSubj.avg.toFixed(1)})
                   </strong>{" "}
-                  &bull; Perlu Penguatan:{" "}
-                  <strong className="text-[#8A6914]">
+                  &bull; Penguatan:{" "}
+                  <strong className="text-[#8A6520]">
                     {weakestSubj.name} ({weakestSubj.avg.toFixed(1)})
                   </strong>
                 </span>
@@ -1875,107 +1965,133 @@ export default function LaporanResmiSNBPPage() {
               value={catatanEdit}
               onChange={(e) => setCatatanEdit(e.target.value)}
               placeholder="Tuliskan catatan konseling dan rekomendasi pendampingan..."
-              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] italic text-[#0F172A] focus:border-[#0E2F5A] outline-none print:hidden"
+              className="w-full bg-white border border-[#E5E2DB] rounded-sm px-2.5 py-1.5 text-[9.5px] text-[#374151] focus:border-[#14213D] outline-none print:hidden"
             />
-            <p className="hidden print:block text-[10px] italic text-[#0F172A] leading-relaxed">
-              &quot;
+            <p className="hidden print:block text-[9.2px] text-[#374151] leading-[1.5]">
               {catatanEdit ||
                 "Belum ada catatan konseling khusus. Lengkapi evaluasi linearitas mata pelajaran pendukung bersama pembimbing BK."}
-              &quot;
             </p>
           </div>
         </div>
 
-        {/* BOTTOM GROUP: DISCLAIMER + TTD 3 KOLOM + FOOTER */}
-        <div className="space-y-3 pt-1">
-          {/* 6. CATATAN RESMI / DISCLAIMER */}
-          <p className="text-[8.5px] leading-snug text-slate-500 italic border-t border-slate-200 pt-2">
-            Catatan: Model 70% mapel pendukung + 30% TKA, estimasi ambang prodi,
-            klaster keketatan, dan persentase estimasi peluang merupakan
-            pemetaan internal TIM PTN SMA Muhammadiyah 18 Jakarta untuk
-            pendampingan konseling &mdash; bukan rumus resmi SNPMB/PTN maupun
-            jaminan kelulusan.
-          </p>
-
-          {/* 7. BLOK TANDA TANGAN 3 KOLOM EDITABLE */}
-          <div className="signature-block break-inside-avoid pt-2 pb-1 grid grid-cols-3 gap-4 text-center text-xs font-serif text-[#0F172A]">
-            {/* Kolom 1: Siswa */}
-            <div className="flex flex-col justify-between h-32">
-              <div>
-                <p className="text-[10.5px]">Jakarta, {tanggal}</p>
-                <p className="font-bold text-[11px]">Siswa Peserta Asesmen</p>
+        {/* BOTTOM GROUP: CATATAN METODOLOGI + TTD KEPALA SEKOLAH + FOOTER */}
+        <div className="space-y-4 pt-2">
+          {/* 6. KOTAK CATATAN METODOLOGI & BATASAN PEMETAAN */}
+          <div
+            className="flex items-start gap-2.5"
+            style={{
+              backgroundColor: "#FBF9F4",
+              border: "1px solid #E5DEC8",
+              borderLeft: `3.5px solid ${BRASS}`,
+              borderRadius: "4px",
+              padding: "10px 14px",
+            }}
+          >
+            {/* Ikon SVG info/timbangan kecil 13px */}
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={BRASS}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="shrink-0 mt-[1px]"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <div className="space-y-1">
+              <div
+                className="uppercase font-bold"
+                style={{
+                  fontSize: "8.5px",
+                  letterSpacing: "0.1em",
+                  color: MIDNIGHT,
+                }}
+              >
+                Catatan Metodologi &amp; Batasan Pemetaan
               </div>
-              <div className="space-y-0.5">
+              <p
+                className="font-sans"
+                style={{
+                  fontSize: "9px",
+                  lineHeight: 1.5,
+                  color: "#374151",
+                }}
+              >
+                Model pembobotan{" "}
+                <strong className="text-[#111827]">
+                  70% mapel pendukung + 30% skor TKA
+                </strong>
+                , estimasi ambang prodi, klaster keketatan, dan persentase
+                estimasi peluang merupakan{" "}
+                <strong className="text-[#111827]">
+                  instrumen pemetaan internal TIM-PTN SMA Muhammadiyah 18
+                  Jakarta
+                </strong>{" "}
+                untuk pendampingan konseling akademik &mdash;{" "}
+                <strong className="text-[#111827]">
+                  bukan rumus resmi SNPMB/PTN maupun jaminan kelulusan
+                </strong>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* 7. BLOK TANDA TANGAN RATA KANAN — KEPALA SEKOLAH SAJA */}
+          <div className="signature-block break-inside-avoid flex justify-end pt-1">
+            <div className="w-[255px] text-left font-sans text-[#374151]">
+              <div className="flex items-center gap-1 text-[10px] leading-snug">
+                <span className="shrink-0">Jakarta,</span>
                 <input
                   type="text"
-                  value={namaSiswaEdit}
-                  onChange={(e) =>
-                    setNamaSiswaEdit(e.target.value.toUpperCase())
-                  }
-                  placeholder="NAMA SISWA"
-                  className="font-bold underline text-center w-full uppercase bg-transparent border-b border-dashed border-slate-300 focus:outline-none text-[11px]"
+                  value={tanggalDisplay}
+                  onChange={(e) => setTanggalEdit(e.target.value)}
+                  aria-label="Tanggal Pengesahan"
+                  className="bg-transparent border-b border-dashed border-[#D6D0C4] focus:border-[#14213D] focus:outline-none text-[#374151] w-full text-[10px]"
                 />
-                <p className="text-[9.5px] font-mono text-slate-600">
-                  Kelas: {kelasSiswaEdit || "-"}
-                </p>
               </div>
-            </div>
+              <p className="text-[10px] text-[#374151] leading-snug mt-0.5">
+                Mengetahui,
+              </p>
+              <p className="text-[10px] font-semibold text-[#14213D] leading-snug">
+                Kepala SMA Muhammadiyah 18 Jakarta
+              </p>
 
-            {/* Kolom 2: TIM PTN */}
-            <div className="flex flex-col justify-between h-32">
-              <div>
-                <p className="text-[10.5px]">Konselor Pendamping,</p>
-                <p className="font-bold text-[11px] uppercase">
-                  TIM PTN SMAM 18 Jakarta
-                </p>
-              </div>
-              <div className="space-y-0.5">
-                <input
-                  type="text"
-                  value={namaKonselorEdit}
-                  onChange={(e) => setNamaKonselorEdit(e.target.value)}
-                  className="font-bold underline text-center w-full bg-transparent border-b border-dashed border-slate-300 focus:outline-none text-[11px]"
-                />
-                <p className="text-[9.5px] font-mono text-slate-600">
-                  Koordinator Bimbingan PTN
-                </p>
-              </div>
-            </div>
+              {/* Ruang tanda tangan basah / cap sekolah */}
+              <div className="h-[56px]" />
 
-            {/* Kolom 3: Kepala Sekolah */}
-            <div className="flex flex-col justify-between h-32">
-              <div>
-                <p className="text-[10.5px]">Mengetahui,</p>
-                <p className="font-bold text-[11px] uppercase">
-                  Kepala SMA Muhammadiyah 18 Jakarta
-                </p>
-              </div>
-              <div className="space-y-0.5">
+              {/* Nama Kepala Sekolah (Editorial Serif, garis bawah tunggal rapi) */}
+              <div
+                className="pb-0.5"
+                style={{ borderBottom: `1px solid ${MIDNIGHT}` }}
+              >
                 <input
                   type="text"
                   value={namaKepsekEdit}
                   onChange={(e) => setNamaKepsekEdit(e.target.value)}
-                  className="font-bold underline text-center w-full bg-transparent border-b border-dashed border-slate-300 focus:outline-none text-[11px]"
-                />
-                <input
-                  type="text"
-                  value={nbmKepsekEdit}
-                  onChange={(e) => setNbmKepsekEdit(e.target.value)}
-                  aria-label="NBM atau Keterangan Kepala Sekolah"
-                  className="text-[9.5px] font-mono text-slate-600 text-center w-full bg-transparent border-b border-dashed border-slate-300 focus:outline-none"
+                  aria-label="Nama Kepala Sekolah"
+                  className="font-serif text-[12px] font-bold text-[#14213D] bg-transparent focus:outline-none w-full"
                 />
               </div>
+
+              {/* NBM tanpa garis bawah */}
+              <input
+                type="text"
+                value={nbmKepsekEdit}
+                onChange={(e) => setNbmKepsekEdit(e.target.value)}
+                aria-label="NBM Kepala Sekolah"
+                className="font-sans text-[9.5px] text-[#4B5563] bg-transparent focus:outline-none w-full mt-1 tabular-nums"
+              />
             </div>
           </div>
 
-          {/* 8. FOOTER LEMBAR 2 */}
-          <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] font-mono text-slate-500">
-            <span>
-              School of Champion &bull; Jl. Panjang No. 19, Cipulir, Kebayoran
-              Lama, Jakarta Selatan
-            </span>
-            <span className="font-bold text-[#0E2F5A]">Halaman 2 dari 2</span>
-          </div>
+          {/* 8. FOOTER HALAMAN 2 (IDENTIK DENGAN HALAMAN 1) */}
+          <ReportFooter pageNumber={2} />
         </div>
       </section>
     </div>
