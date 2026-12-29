@@ -338,7 +338,7 @@ export default function ModulSNBPPage() {
     setRaporData(dummy);
     setSkorTKA(740);
     setCatatanKonseling(
-      "Tren nilai Biologi dan Kimia meningkat konsisten dari Semester 1 hingga Semester 5, mendukung kesiapan jalur SNBP rumpun kesehatan. Tetap jaga kestabilan Matematika dan Fisika serta lanjutkan persiapan paralel Try Out SNBT."
+      "Nilai pada mata pelajaran pendukung menunjukkan perkembangan yang baik dari semester 1 sampai semester 5. Fokuskan belajar pada kestabilan nilai semester akhir, sekaligus mulai rutin berlatih soal SNBT sebagai jalur cadangan."
     );
   };
 
@@ -580,7 +580,7 @@ export default function ModulSNBPPage() {
   const renderTrendBadge = (analisis: TargetAnalysis) => {
     if (analisis.trenLabel === "-" || analisis.trenDelta === null) {
       return (
-        <span className="font-mono text-[10px] text-slate-500 font-semibold">
+        <span className="font-mono text-[10px] text-slate-700 font-semibold">
           -
         </span>
       );
@@ -747,7 +747,7 @@ export default function ModulSNBPPage() {
         <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2 text-[11px]">
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10.5px]">
             <div className="flex justify-between gap-1">
-              <span className="text-slate-500 truncate">
+              <span className="text-slate-700 truncate">
                 P1{analisis.p1Name ? ` (${analisis.p1Name})` : ""}:
               </span>
               <span className="font-mono font-bold text-[#0F172A] shrink-0">
@@ -755,7 +755,7 @@ export default function ModulSNBPPage() {
               </span>
             </div>
             <div className="flex justify-between gap-1">
-              <span className="text-slate-500 truncate">
+              <span className="text-slate-700 truncate">
                 P2{analisis.p2Name ? ` (${analisis.p2Name})` : ""}:
               </span>
               <span className="font-mono font-bold text-[#0F172A] shrink-0">
@@ -763,7 +763,7 @@ export default function ModulSNBPPage() {
               </span>
             </div>
             <div className="flex justify-between gap-1">
-              <span className="text-slate-500">70% Pendukung:</span>
+              <span className="text-slate-700">70% Pendukung:</span>
               <span className="font-mono font-bold text-[#1B365D]">
                 {analisis.isLengkap
                   ? `${analisis.kontribusiPendukung.toFixed(1)} (${analisis.mapelPendukungIRT})`
@@ -771,7 +771,7 @@ export default function ModulSNBPPage() {
               </span>
             </div>
             <div className="flex justify-between gap-1">
-              <span className="text-slate-500">30% TKA:</span>
+              <span className="text-slate-700">30% TKA:</span>
               <span className="font-mono font-bold text-[#1B365D]">
                 {analisis.isLengkap ? analisis.kontribusiTKA.toFixed(1) : "-"}
               </span>
@@ -780,7 +780,7 @@ export default function ModulSNBPPage() {
 
           <div className="pt-2 border-t border-slate-100 grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
             <div className="bg-[#F8FAFC] rounded-lg py-1 px-1">
-              <span className="text-slate-500 block text-[8.5px]">
+              <span className="text-slate-700 block text-[8.5px]">
                 Modal 70/30
               </span>
               <strong className="text-[#1B365D] text-xs">
@@ -788,7 +788,7 @@ export default function ModulSNBPPage() {
               </strong>
             </div>
             <div className="bg-[#F1F5F9] rounded-lg py-1 px-1">
-              <span className="text-slate-600 block text-[8.5px]">
+              <span className="text-slate-800 block text-[8.5px]">
                 Ambang Est.
               </span>
               <strong className="text-[#1B365D] text-xs">
@@ -796,7 +796,7 @@ export default function ModulSNBPPage() {
               </strong>
             </div>
             <div className="bg-[#F8FAFC] rounded-lg py-1 px-1">
-              <span className="text-slate-500 block text-[8.5px]">Klaster</span>
+              <span className="text-slate-700 block text-[8.5px]">Klaster</span>
               <strong className="text-[#0F172A] text-xs">
                 {analisis.klaster}
               </strong>
@@ -808,14 +808,14 @@ export default function ModulSNBPPage() {
                 borderColor: badge.border,
               }}
             >
-              <span className="text-slate-600 block text-[8.5px]">Peluang</span>
+              <span className="text-slate-800 block text-[8.5px]">Peluang</span>
               <strong className="text-xs" style={{ color: badge.text }}>
                 {analisis.peluang > 0 ? `${analisis.peluang}%` : "-"}
               </strong>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] pt-0.5 text-slate-600 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] pt-0.5 text-slate-800 font-mono">
             <span>
               Keketatan:{" "}
               <strong className="text-[#0F172A]">
@@ -843,14 +843,14 @@ export default function ModulSNBPPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-            <span className="text-[10px] text-slate-600 font-medium">
+            <span className="text-[10px] text-slate-800 font-medium">
               Tren Rapor Jurusan (S5 vs S1):
             </span>
             {renderTrendBadge(analisis)}
           </div>
 
           {!analisis.isLengkap && (
-            <p className="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium">
+            <p className="text-[10.5px] text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium">
               Pilih target, isi 2 mapel pendukung &amp; skor TKA
             </p>
           )}
@@ -875,7 +875,7 @@ export default function ModulSNBPPage() {
                     Database SNBP &bull; Pilih Target{" "}
                     {activeSlot === 1 ? "Pilihan 1" : "Pilihan 2"}
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-700">
                     Menampilkan data daya tampung &amp; peminat terhimpun (
                     {filteredProdi.length} prodi)
                   </p>
@@ -885,7 +885,7 @@ export default function ModulSNBPPage() {
                 type="button"
                 onClick={() => setShowModal(false)}
                 aria-label="Tutup pencarian prodi"
-                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 cursor-pointer shrink-0"
+                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -893,7 +893,7 @@ export default function ModulSNBPPage() {
 
             <div className="space-y-2">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-800 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Cari kampus (UNS, UI, UGM) atau program studi..."
@@ -912,7 +912,7 @@ export default function ModulSNBPPage() {
                     className={`px-3 py-1 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
                       jenjangFilter === j
                         ? "bg-[#1B365D] text-white shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        : "text-slate-800 hover:text-slate-900"
                     }`}
                   >
                     {j === "ALL" ? "Semua Jenjang" : j}
@@ -947,7 +947,7 @@ export default function ModulSNBPPage() {
                         Ambang: &ge; {calcAmbangEst(item)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500 font-mono pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-700 font-mono pt-1">
                       <span>{item.kampus}</span>
                       <span>
                         Daya: {item.dayaTampung} | Peminat: {item.peminat} |
@@ -959,7 +959,7 @@ export default function ModulSNBPPage() {
               })}
 
               {filteredProdi.length === 0 && (
-                <div className="text-center py-12 text-slate-400 text-xs font-medium">
+                <div className="text-center py-12 text-slate-800 text-xs font-medium">
                   Program studi tidak ditemukan. Periksa kata kunci pencarian
                   Anda.
                 </div>
@@ -975,7 +975,7 @@ export default function ModulSNBPPage() {
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition flex items-center justify-center shrink-0"
+              className="p-2 rounded-xl hover:bg-slate-100 text-slate-800 transition flex items-center justify-center shrink-0"
               title="Kembali ke Portal Hub"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1166,7 +1166,7 @@ export default function ModulSNBPPage() {
                 </div>
               )}
 
-              <p className="text-[10.5px] text-slate-500 italic leading-snug">
+              <p className="text-[10.5px] text-slate-700 italic leading-snug">
                 Estimasi pemetaan internal TIM PTN &mdash; bukan rumus resmi
                 SNPMB/PTN maupun jaminan kelulusan.
               </p>
