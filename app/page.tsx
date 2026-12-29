@@ -128,7 +128,7 @@ export default function HubPortalLandingPage() {
               Pilih Instrumen Jalur Masuk Perguruan Tinggi Anda
             </h1>
             <p className="text-slate-100/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Layanan konseling akademik dan bimbingan karir siswa SMA Muhammadiyah 18 Jakarta (<i>School of Champion</i>). Pilih salah satu modul analitik di bawah untuk melakukan simulasi, pelacakan kurva belajar, dan evaluasi passing grade resmi.
+              Layanan konseling akademik dan bimbingan karir siswa SMA Muhammadiyah 18 Jakarta (<i>School of Champion</i>). Pilih salah satu modul analitik di bawah untuk melakukan simulasi, pelacakan kurva belajar, dan estimasi pemetaan peluang masuk PTN.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1 md:hidden">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-emerald-200 font-mono text-[11px] font-semibold">
@@ -161,18 +161,18 @@ export default function HubPortalLandingPage() {
                   Modul SNBP Multirumpun
                 </h2>
                 <p className="text-xs sm:text-[13px] text-slate-600 mt-2 leading-relaxed">
-                  Formula kalkulasi seimbang <strong className="text-slate-800">50% Skor TKA IRT + 50% Nilai Rapor Semester 1–5</strong>, verifikasi mata pelajaran pendukung prodi, dan pembobotan ranking paralel.
+                  Simulasi pemetaan peluang internal <strong className="text-slate-800">70% dua mapel pendukung jurusan + 30% skor TKA (skala 200–800)</strong>, pemisahan Indeks Eligible semua mapel, serta analisis klaster keketatan prodi.
                 </p>
               </div>
 
               <div className="space-y-2 pt-2 text-xs font-medium text-slate-700">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Linearitas Mapel Kepmen 345/M/2022</span>
+                  <span>Mapel Pendukung Kepmendikdasmen 102/M/2025</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Konversi Rapor ke Skala Baku IRT</span>
+                  <span>Indeks Eligible, Klaster Keketatan &amp; Tren Rapor</span>
                 </div>
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function HubPortalLandingPage() {
               <div className="space-y-2 pt-2 text-xs font-medium text-slate-700">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
-                  <span>Koneksi 145 PTN dari Database Resmi</span>
+                  <span>Koneksi 145 PTN dari Database Terhimpun</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
@@ -294,7 +294,7 @@ export default function HubPortalLandingPage() {
             </div>
           </div>
           <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
-            &copy; 2026 EduAnalytics DSS Platform &bull; School of Champion
+            &copy; 2026 TIM PTN SMAM 18 Jakarta &bull; School of Champion
           </p>
         </div>
       </footer>
