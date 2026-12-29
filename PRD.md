@@ -43,21 +43,30 @@ Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasa
 ## 3. Rumus Baku per Modul
 
 ### 3.1 Modul `/snbp`
-- **Komponen Nilai:**
-  - Rata-rata nilai rapor Semester 1–5 (`grandAvgRapor`) dihitung dari mapel yang terisi nilai valid (> 0).
-  - Konversi rapor skala `0–100` ke skala baku IRT `200–800`:
+- **Pemisahan Indeks Eligible vs Rumus Peluang PTN:**
+  - **Indeks Eligible (Referensi Semua Mapel):** rata-rata nilai rapor Semester 1–5 (`grandAvgRapor`) dari seluruh mapel yang terisi nilai valid (`> 0`). Ditampilkan terpisah sebagai referensi pemeringkatan sekolah dan **bukan** input utama rumus peluang prodi.
+  - **2 Mapel Pendukung per Target (`P1` & `P2`):** siswa memilih 2 mapel pendukung jurusan pada masing-masing kartu Target 1 dan Target 2. `avgPendukung` dihitung dari rata-rata semester 1–5 nilai valid (`> 0`) mapel pendukung terpilih (`0` jika belum ada nilai valid).
+  - Konversi `avgPendukung` skala `0–100` ke skala baku `200–800`:
     $$
-    \text{raporIRT} = \begin{cases}
-    \text{round}\!\left(200 + \dfrac{\text{grandAvgRapor}}{100} \times 600\right), & \text{jika } \text{grandAvgRapor} > 0 \\
+    \text{mapelPendukungIRT} = \begin{cases}
+    \text{round}\!\left(200 + \dfrac{\text{avgPendukung}}{100} \times 600\right), & \text{jika } \text{avgPendukung} > 0 \\
     0, & \text{lainnya}
     \end{cases}
     $$
-  - Modal Akademik SNBP gabungan seimbang **50% Rapor IRT + 50% Skor TKA IRT**:
+  - **Modal SNBP per Target (70% Mapel Pendukung + 30% TKA):**
     $$
-    \text{modalAkademikSNBP} = \text{round}(0.5 \times \text{skorTKA} + 0.5 \times \text{raporIRT})
+    \text{modalSNBP} = \begin{cases}
+    \text{round}(0.7 \times \text{mapelPendukungIRT} + 0.3 \times \text{skorTKA}), & \text{jika target, pendukung, \& TKA valid} \\
+    0, & \text{lainnya}
+    \end{cases}
     $$
-- **Rasionalisasi:**
-  - Peluang dihitung dari `modalAkademikSNBP` terhadap `passingGrade`, **daya tampung**, dan **keketatan** program studi (dengan guard ketika `peminat === 0` atau `modalAkademikSNBP === 0`).
+- **Peta Persaingan Prodi & Rasionalisasi (Estimasi Internal):**
+  - **ITK / Keketatan:** `peminat > 0 ? (dayaTampung / peminat) * 100 : 0`.
+  - **Klaster Keketatan:** `A1` (`≤ 3%`), `A2` (`> 3–6%`), `A3` (`> 6–10%`), `B` (`> 10–20%`), `C` (`> 20–35%`), `D` (`> 35%`), atau `"-"` bila data daya tampung/peminat kosong.
+  - **Estimasi Daya Saing (`calcPeluangSNBP`):** menggunakan `modalSNBP` terhadap `passingGrade`, rasio daya tampung/peminat, dan urutan pilihan. Saat lengkap, hasil dibatasi pada rentang wajar **`5%–92%`** (mengembalikan `0` bila belum lengkap).
+  - **Indikator Tren Rapor Jurusan** (Sem. 5 vs Sem. 1: *Naik / Stabil / Turun*) bersifat informasional dan tidak mengubah bobot `70/30`.
+  - **Peringatan Strategis Urutan Pilihan** ditampilkan bila `ITK` Target 2 lebih ketat daripada Target 1.
+  - Seluruh hasil diberi label **estimasi pemetaan internal TIM PTN** — bukan rumus resmi SNPMB/PTN maupun jaminan kelulusan.
 
 ### 3.2 Modul `/snbt`
 - **Skor Proyeksi (Weighted Moving Average):**

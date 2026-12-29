@@ -12,6 +12,10 @@ import {
   ArrowLeft,
   ChevronRight,
   Zap,
+  AlertTriangle,
+  TrendingUp,
+  TrendingDown,
+  Minus,
 } from "lucide-react";
 
 interface ProdiItem {
@@ -25,6 +29,31 @@ interface ProdiItem {
   peminat: number;
   keketatan: number;
   passingGrade: number;
+}
+
+interface MapelItem {
+  id: string;
+  name: string;
+}
+
+interface TargetAnalysis {
+  p1Id: string;
+  p1Name: string;
+  avgP1: number;
+  p2Id: string;
+  p2Name: string;
+  avgP2: number;
+  avgPendukung: number;
+  mapelPendukungIRT: number;
+  kontribusiPendukung: number;
+  kontribusiTKA: number;
+  modalSNBP: number;
+  itk: number;
+  klaster: string;
+  peluang: number;
+  isLengkap: boolean;
+  trenLabel: "Naik" | "Stabil" | "Turun" | "-";
+  trenDelta: number | null;
 }
 
 const SAMPLE_TARGET_1_FALLBACK: ProdiItem = {
@@ -49,7 +78,7 @@ const SAMPLE_TARGET_2_FALLBACK: ProdiItem = {
   passingGrade: 730,
 };
 
-const MAPEL_SAINTEK = [
+const MAPEL_SAINTEK: MapelItem[] = [
   { id: "mtk_umum", name: "Matematika Umum" },
   { id: "mtk_lanjut", name: "Matematika Tingkat Lanjut" },
   { id: "fisika", name: "Fisika" },
@@ -59,7 +88,7 @@ const MAPEL_SAINTEK = [
   { id: "bing", name: "Bahasa Inggris" },
 ];
 
-const MAPEL_SOSHUM = [
+const MAPEL_SOSHUM: MapelItem[] = [
   { id: "mtk_umum", name: "Matematika Umum" },
   { id: "ekonomi", name: "Ekonomi" },
   { id: "sosiologi", name: "Sosiologi" },
@@ -72,7 +101,47 @@ const MAPEL_SOSHUM = [
 ];
 
 const clampNumber = (val: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, val));
+  Math.max(min, Math.min(max, Number.isFinite(val) ? val : min));
+
+const getKlasterKeketatan = (
+  target: ProdiItem | null,
+  itk: number
+): string => {
+  if (!target) return "-";
+  const daya = Number.isFinite(target.dayaTampung) ? target.dayaTampung : 0;
+  const peminat = Number.isFinite(target.peminat) ? target.peminat : 0;
+  if (peminat <= 0 || daya <= 0) return "-";
+  if (itk <= 3) return "A1";
+  if (itk <= 6) return "A2";
+  if (itk <= 10) return "A3";
+  if (itk <= 20) return "B";
+  if (itk <= 35) return "C";
+  return "D";
+};
+
+const calcPeluangSNBP = (
+  modalSNBP: number,
+  target: ProdiItem | null,
+  isPilihan2 = false
+): number => {
+  if (modalSNBP === 0 || !target) return 0;
+  const daya = Number.isFinite(target.dayaTampung) ? target.dayaTampung : 0;
+  const peminat = Number.isFinite(target.peminat) ? target.peminat : 0;
+  const rasio = peminat > 0 ? daya / peminat : 0.05;
+  let baseBenchmark =
+    Number.isFinite(target.passingGrade) && target.passingGrade > 0
+      ? target.passingGrade
+      : 680;
+
+  if (rasio < 0.03) baseBenchmark += 15;
+  else if (rasio > 0.15) baseBenchmark -= 15;
+
+  const delta = modalSNBP - baseBenchmark;
+  const prob = isPilihan2
+    ? Math.round(48 + delta * 0.6)
+    : Math.round(62 + delta * 0.75);
+  return Math.min(92, Math.max(5, prob));
+};
 
 export default function ModulSNBPPage() {
   const router = useRouter();
@@ -92,9 +161,17 @@ export default function ModulSNBPPage() {
   const [skorTKA, setSkorTKA] = useState<number | "">("");
   const [catatanKonseling, setCatatanKonseling] = useState("");
 
-  // 3. TARGET PRODI PILIHAN 1 & 2 (AWAL NETRAL / NULL)
+  // 3. TARGET PRODI PILIHAN 1 & 2 (AWAL NETRAL / NULL) & 2 MAPEL PENDUKUNG
   const [target1, setTarget1] = useState<ProdiItem | null>(null);
   const [target2, setTarget2] = useState<ProdiItem | null>(null);
+  const [mapelPendukungT1, setMapelPendukungT1] = useState<[string, string]>([
+    "",
+    "",
+  ]);
+  const [mapelPendukungT2, setMapelPendukungT2] = useState<[string, string]>([
+    "",
+    "",
+  ]);
 
   // 4. MODAL SEARCH SELEKTOR PRODI
   const [showModal, setShowModal] = useState(false);
@@ -131,6 +208,20 @@ export default function ModulSNBPPage() {
   const activeMapelList = rumpun === "SAINTEK" ? MAPEL_SAINTEK : MAPEL_SOSHUM;
   const [raporData, setRaporData] = useState<Record<string, number[]>>({});
 
+  const handleRumpunChange = (nextRumpun: "SAINTEK" | "SOSHUM") => {
+    setRumpun(nextRumpun);
+    const nextList = nextRumpun === "SAINTEK" ? MAPEL_SAINTEK : MAPEL_SOSHUM;
+    const validIds = new Set(nextList.map((m) => m.id));
+    setMapelPendukungT1(([p1, p2]) => [
+      validIds.has(p1) ? p1 : "",
+      validIds.has(p2) ? p2 : "",
+    ]);
+    setMapelPendukungT2(([p1, p2]) => [
+      validIds.has(p1) ? p1 : "",
+      validIds.has(p2) ? p2 : "",
+    ]);
+  };
+
   const handleIsiContohRapor = () => {
     setNamaSiswa("FADHILLAH UMAR");
     setKelasSiswa("XII-1");
@@ -153,6 +244,18 @@ export default function ModulSNBPPage() {
     setTarget1(sample1);
     setTarget2(sample2);
 
+    const hasBio = activeMapelList.some((m) => m.id === "biologi");
+    const hasKim = activeMapelList.some((m) => m.id === "kimia");
+    const defaultPair: [string, string] =
+      hasBio && hasKim
+        ? ["biologi", "kimia"]
+        : [
+            activeMapelList[1]?.id || activeMapelList[0]?.id || "",
+            activeMapelList[2]?.id || activeMapelList[1]?.id || "",
+          ];
+    setMapelPendukungT1(defaultPair);
+    setMapelPendukungT2(defaultPair);
+
     const dummy: Record<string, number[]> = {};
     activeMapelList.forEach((m, index) => {
       const offset = index % 2 === 0 ? 0 : -1;
@@ -161,7 +264,7 @@ export default function ModulSNBPPage() {
     setRaporData(dummy);
     setSkorTKA(740);
     setCatatanKonseling(
-      "Profil akademik linear dan konsisten. Pertahankan kestabilan nilai semester 5 untuk memaksimalkan peluang SNBP."
+      "Profil akademik linear dengan tren rapor mapel pendukung meningkat konsisten. Pertahankan stabilitas nilai semester 5 untuk memaksimalkan daya saing SNBP."
     );
   };
 
@@ -173,69 +276,166 @@ export default function ModulSNBPPage() {
     setKelasSiswa("");
     setTarget1(null);
     setTarget2(null);
+    setMapelPendukungT1(["", ""]);
+    setMapelPendukungT2(["", ""]);
     setCatatanKonseling("");
   };
 
   const hitungRataRow = (mId: string): number => {
-    const vals = (raporData[mId] || []).filter(
-      (v) => typeof v === "number" && Number.isFinite(v) && v > 0
-    );
+    if (!mId) return 0;
+    const vals = (raporData[mId] || [])
+      .filter((v) => typeof v === "number" && Number.isFinite(v) && v > 0)
+      .map((v) => clampNumber(v, 0, 100));
     if (vals.length === 0) return 0;
     return vals.reduce((a, b) => a + b, 0) / vals.length;
   };
 
-  // 6. ENGINE KALKULASI 50:50 SNBP
-  const hitungGrandTotal = (): number => {
+  // 6. INDEKS ELIGIBLE (REFERENSI SEMUA MAPEL — TIDAK DIPAKAI UNTUK PELUANG PRODI)
+  const grandAvgRapor = useMemo(() => {
     let sum = 0;
     let count = 0;
     activeMapelList.forEach((m) => {
-      const avg = hitungRataRow(m.id);
-      if (avg > 0) {
-        sum += avg;
+      const vals = (raporData[m.id] || [])
+        .filter((v) => typeof v === "number" && Number.isFinite(v) && v > 0)
+        .map((v) => clampNumber(v, 0, 100));
+      if (vals.length > 0) {
+        sum += vals.reduce((a, b) => a + b, 0) / vals.length;
         count++;
       }
     });
     return count > 0 ? sum / count : 0;
-  };
+  }, [activeMapelList, raporData]);
 
-  const grandAvgRapor = hitungGrandTotal();
-  // Konversi Rapor skala 0-100 ke skala baku IRT 200-800
-  const raporIRT =
-    grandAvgRapor > 0 ? Math.round(200 + (grandAvgRapor / 100) * 600) : 0;
   const numericTKA =
     typeof skorTKA === "number" && Number.isFinite(skorTKA)
       ? clampNumber(skorTKA, 0, 800)
       : 0;
-  // Modal 50% TKA + 50% Rapor
-  const modalAkademikSNBP = Math.round(0.5 * numericTKA + 0.5 * raporIRT);
 
-  const calcPeluangSNBP = (
+  // Konversi rapor referensi ke IRT (disimpan untuk kompatibilitas laporan lama)
+  const raporIRT =
+    grandAvgRapor > 0 ? Math.round(200 + (grandAvgRapor / 100) * 600) : 0;
+
+  // 7. ENGINE PELUANG SNBP PER TARGET: 70% 2 MAPEL PENDUKUNG (IRT) + 30% TKA
+  const analyzeTarget = (
     target: ProdiItem | null,
+    selectedIds: [string, string],
     isPilihan2 = false
-  ): number => {
-    if (modalAkademikSNBP === 0 || !target) return 0;
-    const daya = Number.isFinite(target.dayaTampung) ? target.dayaTampung : 0;
-    const peminat = Number.isFinite(target.peminat) ? target.peminat : 0;
-    const rasio = peminat > 0 ? daya / peminat : 0.05;
-    let baseBenchmark =
-      Number.isFinite(target.passingGrade) && target.passingGrade > 0
-        ? target.passingGrade
-        : 680;
+  ): TargetAnalysis => {
+    const validIds = new Set(activeMapelList.map((m) => m.id));
+    const p1Id = validIds.has(selectedIds[0]) ? selectedIds[0] : "";
+    const p2Id = validIds.has(selectedIds[1]) ? selectedIds[1] : "";
+    const p1Name = activeMapelList.find((m) => m.id === p1Id)?.name || "";
+    const p2Name = activeMapelList.find((m) => m.id === p2Id)?.name || "";
 
-    if (rasio < 0.03) baseBenchmark += 15;
-    else if (rasio > 0.15) baseBenchmark -= 15;
+    const avgP1 = p1Id ? Number(hitungRataRow(p1Id).toFixed(1)) : 0;
+    const avgP2 = p2Id ? Number(hitungRataRow(p2Id).toFixed(1)) : 0;
+    const avgP1Raw = p1Id ? hitungRataRow(p1Id) : 0;
+    const avgP2Raw = p2Id ? hitungRataRow(p2Id) : 0;
 
-    const delta = modalAkademikSNBP - baseBenchmark;
-    const prob = isPilihan2
-      ? Math.round(48 + delta * 0.6)
-      : Math.round(62 + delta * 0.75);
-    return Math.max(10, Math.min(96, prob));
+    const validPendukung = [avgP1Raw, avgP2Raw].filter((v) => v > 0);
+    const avgPendukungRaw =
+      validPendukung.length > 0
+        ? validPendukung.reduce((a, b) => a + b, 0) / validPendukung.length
+        : 0;
+    const avgPendukung = Number(avgPendukungRaw.toFixed(1));
+    const mapelPendukungIRT =
+      avgPendukungRaw > 0
+        ? Math.round(200 + (avgPendukungRaw / 100) * 600)
+        : 0;
+
+    // Peta persaingan prodi
+    const daya =
+      target && Number.isFinite(target.dayaTampung) ? target.dayaTampung : 0;
+    const peminat =
+      target && Number.isFinite(target.peminat) ? target.peminat : 0;
+    const itk = target && peminat > 0 ? Number(((daya / peminat) * 100).toFixed(2)) : 0;
+    const klaster = getKlasterKeketatan(target, itk);
+
+    // Kelengkapan wajib untuk kalkulasi 70/30
+    const isLengkap =
+      Boolean(target) && mapelPendukungIRT > 0 && numericTKA > 0;
+    const kontribusiPendukung = isLengkap
+      ? Number((0.7 * mapelPendukungIRT).toFixed(1))
+      : 0;
+    const kontribusiTKA = isLengkap
+      ? Number((0.3 * numericTKA).toFixed(1))
+      : 0;
+    const modalSNBP = isLengkap
+      ? Math.round(0.7 * mapelPendukungIRT + 0.3 * numericTKA)
+      : 0;
+    const peluang = isLengkap
+      ? calcPeluangSNBP(modalSNBP, target, isPilihan2)
+      : 0;
+
+    // Indikator Tren Rapor Jurusan (Sem. 5 vs Sem. 1 — informasional)
+    const sem1Vals: number[] = [];
+    const sem5Vals: number[] = [];
+    [p1Id, p2Id].forEach((id) => {
+      if (!id) return;
+      const arr = raporData[id] || [];
+      const s1 = arr[0];
+      const s5 = arr[4];
+      if (typeof s1 === "number" && Number.isFinite(s1) && s1 > 0) {
+        sem1Vals.push(clampNumber(s1, 0, 100));
+      }
+      if (typeof s5 === "number" && Number.isFinite(s5) && s5 > 0) {
+        sem5Vals.push(clampNumber(s5, 0, 100));
+      }
+    });
+
+    let trenLabel: "Naik" | "Stabil" | "Turun" | "-" = "-";
+    let trenDelta: number | null = null;
+    if (sem1Vals.length > 0 && sem5Vals.length > 0) {
+      const avgS1 = sem1Vals.reduce((a, b) => a + b, 0) / sem1Vals.length;
+      const avgS5 = sem5Vals.reduce((a, b) => a + b, 0) / sem5Vals.length;
+      trenDelta = Number((avgS5 - avgS1).toFixed(1));
+      if (trenDelta > 0.5) trenLabel = "Naik";
+      else if (trenDelta < -0.5) trenLabel = "Turun";
+      else trenLabel = "Stabil";
+    }
+
+    return {
+      p1Id,
+      p1Name,
+      avgP1,
+      p2Id,
+      p2Name,
+      avgP2,
+      avgPendukung,
+      mapelPendukungIRT,
+      kontribusiPendukung,
+      kontribusiTKA,
+      modalSNBP,
+      itk,
+      klaster,
+      peluang,
+      isLengkap,
+      trenLabel,
+      trenDelta,
+    };
   };
 
-  const peluangP1 = calcPeluangSNBP(target1, false);
-  const peluangP2 = calcPeluangSNBP(target2, true);
+  const analisisT1 = useMemo(
+    () => analyzeTarget(target1, mapelPendukungT1, false),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target1, mapelPendukungT1, raporData, activeMapelList, numericTKA]
+  );
 
-  // 7. TERUSKAN KE LEMBAR RAPOR RESMI SNBP
+  const analisisT2 = useMemo(
+    () => analyzeTarget(target2, mapelPendukungT2, true),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target2, mapelPendukungT2, raporData, activeMapelList, numericTKA]
+  );
+
+  // Peringatan strategis bila ITK Target 2 lebih ketat (lebih kecil) dari Target 1
+  const showUrutanWarning =
+    Boolean(target1) &&
+    Boolean(target2) &&
+    analisisT1.itk > 0 &&
+    analisisT2.itk > 0 &&
+    analisisT2.itk < analisisT1.itk;
+
+  // 8. TERUSKAN KE LEMBAR RAPOR RESMI SNBP (BACKWARD-COMPATIBLE)
   const handleProceedToReport = () => {
     const payload = {
       namaSiswa: namaSiswa.trim().toUpperCase(),
@@ -252,18 +452,285 @@ export default function ModulSNBPPage() {
       }),
       target1,
       target2,
+      // Field existing dipertahankan untuk kompatibilitas mundur
       grandAvgRapor: Number(grandAvgRapor.toFixed(1)),
+      indeksEligible: Number(grandAvgRapor.toFixed(1)),
       raporIRT,
       skorTKA: numericTKA,
-      modalAkademikSNBP,
-      peluangP1,
-      peluangP2,
+      modalAkademikSNBP: analisisT1.modalSNBP,
+      peluangP1: analisisT1.peluang,
+      peluangP2: analisisT2.peluang,
+      // Field baru model 70/30 per target
+      mapelPendukungT1,
+      mapelPendukungT2,
+      analisisT1,
+      analisisT2,
       catatanKonseling: catatanKonseling.trim(),
       raporData,
       activeMapelList,
     };
     localStorage.setItem("m18_snbp_report_data", JSON.stringify(payload));
     router.push("/snbp/report");
+  };
+
+  const renderTrendBadge = (analisis: TargetAnalysis) => {
+    if (analisis.trenLabel === "-" || analisis.trenDelta === null) {
+      return (
+        <span className="font-mono text-[10px] text-slate-500 font-semibold">
+          -
+        </span>
+      );
+    }
+    if (analisis.trenLabel === "Naik") {
+      return (
+        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">
+          <TrendingUp className="w-3 h-3" />
+          Naik (+{analisis.trenDelta.toFixed(1)})
+        </span>
+      );
+    }
+    if (analisis.trenLabel === "Turun") {
+      return (
+        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-mono text-[10px] font-bold">
+          <TrendingDown className="w-3 h-3" />
+          Turun ({analisis.trenDelta.toFixed(1)})
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-mono text-[10px] font-bold">
+        <Minus className="w-3 h-3" />
+        Stabil ({analisis.trenDelta >= 0 ? "+" : ""}
+        {analisis.trenDelta.toFixed(1)})
+      </span>
+    );
+  };
+
+  const renderTargetCard = (
+    slot: 1 | 2,
+    target: ProdiItem | null,
+    selectedPair: [string, string],
+    setSelectedPair: React.Dispatch<React.SetStateAction<[string, string]>>,
+    analisis: TargetAnalysis
+  ) => {
+    const isPrimary = slot === 1;
+    const wrapperClass = isPrimary
+      ? "p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3"
+      : "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
+
+    return (
+      <div className={wrapperClass}>
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`text-xs font-black uppercase ${
+              isPrimary ? "text-emerald-950" : "text-slate-800"
+            }`}
+          >
+            {isPrimary ? "PILIHAN 1 (PRIORITAS)" : "PILIHAN 2 (CADANGAN)"}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSlot(slot);
+              setShowModal(true);
+            }}
+            className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer shrink-0"
+          >
+            <Search className="w-3 h-3" />
+            <span>
+              {target ? "Ubah dari Database" : "Pilih dari Database"}
+            </span>
+          </button>
+        </div>
+
+        {target ? (
+          <div
+            className={`bg-white p-3 rounded-xl border space-y-0.5 ${
+              isPrimary ? "border-emerald-200" : "border-slate-200"
+            }`}
+          >
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold shrink-0 ${
+                  isPrimary
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-slate-100 text-slate-700"
+                }`}
+              >
+                {target.jenjang || "S1"}
+              </span>
+              <span className="text-xs font-black text-slate-900">
+                {target.prodi}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-600 font-medium">
+              {target.kampus}
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSlot(slot);
+              setShowModal(true);
+            }}
+            className={`w-full p-4 rounded-xl border-2 border-dashed bg-white/80 hover:bg-white text-center text-xs font-bold transition cursor-pointer ${
+              isPrimary
+                ? "border-emerald-300 text-emerald-800"
+                : "border-slate-300 text-slate-700"
+            }`}
+          >
+            + Belum dipilih &mdash; Klik untuk memilih Pilihan {slot} dari
+            Database
+          </button>
+        )}
+
+        {/* Dropdown 2 Mapel Pendukung Jurusan (P1 & P2) */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[10.5px] font-bold text-slate-700 uppercase">
+              2 Mapel Pendukung Jurusan (Bobot 70%)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[10px] font-semibold text-slate-600 mb-1">
+                Mapel Pendukung 1 (P1)
+              </label>
+              <select
+                value={selectedPair[0]}
+                onChange={(e) =>
+                  setSelectedPair([e.target.value, selectedPair[1]])
+                }
+                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-emerald-700 outline-none"
+              >
+                <option value="">-- Pilih P1 --</option>
+                {activeMapelList.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold text-slate-600 mb-1">
+                Mapel Pendukung 2 (P2)
+              </label>
+              <select
+                value={selectedPair[1]}
+                onChange={(e) =>
+                  setSelectedPair([selectedPair[0], e.target.value])
+                }
+                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:border-emerald-700 outline-none"
+              >
+                <option value="">-- Pilih P2 --</option>
+                {activeMapelList.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Rincian Peta Persaingan & Komponen 70/30 */}
+        <div className="bg-white/90 rounded-xl border border-slate-200 p-3 space-y-2 text-[11px]">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10.5px]">
+            <div className="flex justify-between gap-1">
+              <span className="text-slate-500 truncate">
+                P1{analisis.p1Name ? ` (${analisis.p1Name})` : ""}:
+              </span>
+              <span className="font-mono font-bold text-slate-900 shrink-0">
+                {analisis.avgP1 > 0 ? analisis.avgP1.toFixed(1) : "-"}
+              </span>
+            </div>
+            <div className="flex justify-between gap-1">
+              <span className="text-slate-500 truncate">
+                P2{analisis.p2Name ? ` (${analisis.p2Name})` : ""}:
+              </span>
+              <span className="font-mono font-bold text-slate-900 shrink-0">
+                {analisis.avgP2 > 0 ? analisis.avgP2.toFixed(1) : "-"}
+              </span>
+            </div>
+            <div className="flex justify-between gap-1">
+              <span className="text-slate-500">70% Pendukung:</span>
+              <span className="font-mono font-bold text-emerald-800">
+                {analisis.isLengkap
+                  ? `${analisis.kontribusiPendukung.toFixed(1)} (${analisis.mapelPendukungIRT})`
+                  : "-"}
+              </span>
+            </div>
+            <div className="flex justify-between gap-1">
+              <span className="text-slate-500">30% TKA:</span>
+              <span className="font-mono font-bold text-indigo-800">
+                {analisis.isLengkap ? analisis.kontribusiTKA.toFixed(1) : "-"}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
+            <div className="bg-slate-50 rounded-lg py-1 px-1">
+              <span className="text-slate-500 block text-[8.5px]">
+                Modal 70/30
+              </span>
+              <strong className="text-slate-900 text-xs">
+                {analisis.modalSNBP > 0 ? analisis.modalSNBP : "-"}
+              </strong>
+            </div>
+            <div className="bg-slate-50 rounded-lg py-1 px-1">
+              <span className="text-slate-500 block text-[8.5px]">Klaster</span>
+              <strong className="text-slate-900 text-xs">
+                {analisis.klaster}
+              </strong>
+            </div>
+            <div className="bg-slate-50 rounded-lg py-1 px-1">
+              <span className="text-slate-500 block text-[8.5px]">
+                Keketatan
+              </span>
+              <strong className="text-rose-700 text-xs">
+                {analisis.itk > 0 ? `${analisis.itk.toFixed(2)}%` : "-"}
+              </strong>
+            </div>
+            <div
+              className={`rounded-lg py-1 px-1 ${
+                isPrimary ? "bg-emerald-50" : "bg-blue-50"
+              }`}
+            >
+              <span className="text-slate-500 block text-[8.5px]">
+                Daya Saing
+              </span>
+              <strong
+                className={`text-xs ${
+                  analisis.peluang >= 65
+                    ? "text-emerald-700"
+                    : analisis.peluang >= 45
+                    ? "text-amber-700"
+                    : analisis.peluang > 0
+                    ? "text-rose-600"
+                    : "text-slate-500"
+                }`}
+              >
+                {analisis.peluang > 0 ? `${analisis.peluang}%` : "-"}
+              </strong>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-[10px] text-slate-600 font-medium">
+              Tren Rapor Jurusan (Sem. 5 vs Sem. 1):
+            </span>
+            {renderTrendBadge(analisis)}
+          </div>
+
+          {!analisis.isLengkap && (
+            <p className="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium">
+              Pilih target, isi 2 mapel pendukung &amp; skor TKA
+            </p>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -283,7 +750,7 @@ export default function ModulSNBPPage() {
                     {activeSlot === 1 ? "Pilihan 1" : "Pilihan 2"}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Menampilkan data daya tampung &amp; keketatan resmi (
+                    Menampilkan data daya tampung &amp; peminat resmi (
                     {filteredProdi.length} prodi)
                   </p>
                 </div>
@@ -329,34 +796,41 @@ export default function ModulSNBPPage() {
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[260px]">
-              {filteredProdi.slice(0, 50).map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  onClick={() => handleSelectProdi(item)}
-                  className="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/50 cursor-pointer transition-all space-y-1 text-left group block"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[9px] font-bold shrink-0">
-                        {item.jenjang || "S1"}
-                      </span>
-                      <span className="text-xs font-black text-slate-900 group-hover:text-emerald-900 truncate">
-                        {item.prodi}
+              {filteredProdi.slice(0, 50).map((item) => {
+                const itemITK =
+                  item.peminat > 0
+                    ? ((item.dayaTampung / item.peminat) * 100).toFixed(2)
+                    : "-";
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    onClick={() => handleSelectProdi(item)}
+                    className="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/50 cursor-pointer transition-all space-y-1 text-left group block"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[9px] font-bold shrink-0">
+                          {item.jenjang || "S1"}
+                        </span>
+                        <span className="text-xs font-black text-slate-900 group-hover:text-emerald-900 truncate">
+                          {item.prodi}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-emerald-700 font-bold shrink-0">
+                        PG: &ge; {item.passingGrade}
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-emerald-700 font-bold shrink-0">
-                      PG: &ge; {item.passingGrade}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500 font-mono pt-1">
-                    <span>{item.kampus}</span>
-                    <span>
-                      Daya: {item.dayaTampung} | Keketatan: {item.keketatan}%
-                    </span>
-                  </div>
-                </button>
-              ))}
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500 font-mono pt-1">
+                      <span>{item.kampus}</span>
+                      <span>
+                        Daya: {item.dayaTampung} | Peminat: {item.peminat} |
+                        ITK: {itemITK}%
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
 
               {filteredProdi.length === 0 && (
                 <div className="text-center py-12 text-slate-400 text-xs font-medium">
@@ -418,8 +892,9 @@ export default function ModulSNBPPage() {
               Modul Analisis Linearitas &amp; Rasionalisasi SNBP
             </h1>
             <p className="text-xs text-emerald-100/90">
-              Perhitungan seimbang 50% Nilai Rapor Semester 1–5 + 50% Skor TKA
-              Skala Murni IRT (200–800).
+              Estimasi peluang fokus pada{" "}
+              <b>70% Nilai 2 Mapel Pendukung Jurusan (P1 &amp; P2, skala 200–800) + 30% Skor TKA</b>.
+              Rata-rata seluruh mapel dipisahkan sebagai Indeks Eligible.
             </p>
           </div>
           <button
@@ -505,7 +980,7 @@ export default function ModulSNBPPage() {
                 <select
                   value={rumpun}
                   onChange={(e) =>
-                    setRumpun(e.target.value as "SAINTEK" | "SOSHUM")
+                    handleRumpunChange(e.target.value as "SAINTEK" | "SOSHUM")
                   }
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:bg-white focus:border-emerald-700 outline-none"
                 >
@@ -519,190 +994,48 @@ export default function ModulSNBPPage() {
               </div>
             </div>
 
-            {/* Card Target Prodi */}
+            {/* Card Target Prodi & Peta Persaingan 70/30 */}
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded bg-emerald-700 text-white text-[10px]">
                   2
                 </span>
-                Target Program Studi &amp; PTN Impian
+                Target Prodi &amp; 2 Mapel Pendukung (70/30)
               </h3>
 
-              {/* Target 1 */}
-              <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-emerald-950 uppercase">
-                    PILIHAN 1 (PRIORITAS)
+              {renderTargetCard(
+                1,
+                target1,
+                mapelPendukungT1,
+                setMapelPendukungT1,
+                analisisT1
+              )}
+
+              {renderTargetCard(
+                2,
+                target2,
+                mapelPendukungT2,
+                setMapelPendukungT2,
+                analisisT2
+              )}
+
+              {showUrutanWarning && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11px] flex items-start gap-2 leading-relaxed">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>
+                    <b>Peringatan Strategis Urutan Pilihan:</b> Keketatan{" "}
+                    <b>Pilihan 2 ({analisisT2.itk.toFixed(2)}%)</b> lebih ketat
+                    daripada <b>Pilihan 1 ({analisisT1.itk.toFixed(2)}%)</b>.
+                    Pertimbangkan memprioritaskan target paling realistis atau
+                    menyesuaikan urutan sesuai strategi pemilihan SNBP.
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSlot(1);
-                      setShowModal(true);
-                    }}
-                    className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <Search className="w-3 h-3" />
-                    <span>
-                      {target1 ? "Ubah dari Database" : "Pilih dari Database"}
-                    </span>
-                  </button>
                 </div>
+              )}
 
-                {target1 ? (
-                  <>
-                    <div className="bg-white p-3 rounded-xl border border-emerald-200 space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[9px] font-bold shrink-0">
-                          {target1.jenjang || "S1"}
-                        </span>
-                        <span className="text-xs font-black text-slate-900">
-                          {target1.prodi}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 font-medium">
-                        {target1.kampus}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-600">
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Daya Tampung:
-                        </span>
-                        <strong className="text-slate-900">
-                          {target1.dayaTampung}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Keketatan:
-                        </span>
-                        <strong className="text-rose-600">
-                          {target1.keketatan}%
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Passing Grade:
-                        </span>
-                        <strong className="text-emerald-700">
-                          &ge; {target1.passingGrade}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-emerald-200/80 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">
-                        Estimasi Peluang:
-                      </span>
-                      <span className="font-mono font-black text-emerald-800">
-                        {peluangP1 > 0 ? `${peluangP1}%` : "-"}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSlot(1);
-                      setShowModal(true);
-                    }}
-                    className="w-full p-4 rounded-xl border-2 border-dashed border-emerald-300 bg-white/80 hover:bg-white text-center text-xs font-bold text-emerald-800 transition cursor-pointer"
-                  >
-                    + Belum dipilih &mdash; Klik untuk memilih Pilihan 1 dari
-                    Database
-                  </button>
-                )}
-              </div>
-
-              {/* Target 2 */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-slate-700 uppercase">
-                    PILIHAN 2 (CADANGAN)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSlot(2);
-                      setShowModal(true);
-                    }}
-                    className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <Search className="w-3 h-3" />
-                    <span>
-                      {target2 ? "Ubah dari Database" : "Pilih dari Database"}
-                    </span>
-                  </button>
-                </div>
-
-                {target2 ? (
-                  <>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[9px] font-bold shrink-0">
-                          {target2.jenjang || "S1"}
-                        </span>
-                        <span className="text-xs font-black text-slate-900">
-                          {target2.prodi}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 font-medium">
-                        {target2.kampus}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-600">
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Daya Tampung:
-                        </span>
-                        <strong className="text-slate-900">
-                          {target2.dayaTampung}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Keketatan:
-                        </span>
-                        <strong className="text-rose-600">
-                          {target2.keketatan}%
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[9px]">
-                          Passing Grade:
-                        </span>
-                        <strong className="text-emerald-700">
-                          &ge; {target2.passingGrade}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">
-                        Estimasi Peluang:
-                      </span>
-                      <span className="font-mono font-black text-slate-800">
-                        {peluangP2 > 0 ? `${peluangP2}%` : "-"}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSlot(2);
-                      setShowModal(true);
-                    }}
-                    className="w-full p-4 rounded-xl border-2 border-dashed border-slate-300 bg-white/80 hover:bg-white text-center text-xs font-bold text-slate-700 transition cursor-pointer"
-                  >
-                    + Belum dipilih &mdash; Klik untuk memilih Pilihan 2 dari
-                    Database
-                  </button>
-                )}
-              </div>
+              <p className="text-[10.5px] text-slate-500 italic leading-snug">
+                Estimasi pemetaan internal TIM PTN &mdash; bukan rumus resmi
+                SNPMB/PTN maupun jaminan kelulusan.
+              </p>
             </div>
           </div>
 
@@ -758,10 +1091,27 @@ export default function ModulSNBPPage() {
                   <tbody className="divide-y divide-slate-100">
                     {activeMapelList.map((m) => {
                       const avg = hitungRataRow(m.id);
+                      const isPicked =
+                        mapelPendukungT1.includes(m.id) ||
+                        mapelPendukungT2.includes(m.id);
                       return (
-                        <tr key={m.id} className="hover:bg-slate-50/70">
+                        <tr
+                          key={m.id}
+                          className={
+                            isPicked
+                              ? "bg-emerald-50/40 hover:bg-emerald-50/70"
+                              : "hover:bg-slate-50/70"
+                          }
+                        >
                           <td className="py-2 pr-2 font-semibold text-slate-800 text-xs">
-                            {m.name}
+                            <span className="flex items-center gap-1.5 flex-wrap">
+                              <span>{m.name}</span>
+                              {isPicked && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[8.5px] font-bold">
+                                  Pendukung
+                                </span>
+                              )}
+                            </span>
                           </td>
                           {[0, 1, 2, 3, 4].map((idx) => (
                             <td
@@ -826,23 +1176,23 @@ export default function ModulSNBPPage() {
                     Skor TKA Terstandarisasi Siswa (Skala 0–800)
                   </span>
                   <span className="px-2 py-0.5 bg-amber-400 text-amber-950 text-[10px] font-black rounded font-mono">
-                    Bobot 50%
+                    Bobot 30%
                   </span>
                 </div>
                 <p className="text-[11px] text-indigo-800 leading-relaxed">
-                  Modal Akademik dihitung seimbang:{" "}
+                  Estimasi daya saing per prodi dihitung dari:{" "}
                   <b>
-                    50% Skor TKA IRT + 50% Rata-rata Rapor (dikonversi ke skala
-                    200–800)
-                  </b>{" "}
-                  secara linear.
+                    70% Rata-rata 2 Mapel Pendukung Jurusan (skala 200–800) +
+                    30% Skor TKA
+                  </b>
+                  .
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <input
                     type="number"
                     min={0}
                     max={800}
-                    placeholder="Contoh: 700"
+                    placeholder="Contoh: 740"
                     value={skorTKA}
                     onChange={(e) => {
                       const raw = e.target.value;
@@ -874,25 +1224,28 @@ export default function ModulSNBPPage() {
                   rows={2}
                   value={catatanKonseling}
                   onChange={(e) => setCatatanKonseling(e.target.value)}
-                  placeholder="Tuliskan catatan linearitas mapel, konsistensi nilai rapor, atau strategi pemilihan prodi..."
+                  placeholder="Tuliskan catatan linearitas mapel, tren nilai semester 1–5, atau strategi urutan pilihan prodi..."
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-700 outline-none text-slate-800"
                 />
               </div>
 
-              {/* Ringkasan & Tombol Lanjut ke Rapor */}
+              {/* Ringkasan Indeks Eligible (Referensi Terpisah) & Tombol Lanjut ke Rapor */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   <p className="text-xs font-bold text-slate-700">
-                    Rata-Rata Rapor:{" "}
+                    Indeks Eligible (Referensi Semua Mapel):{" "}
                     <span className="text-slate-900 font-black font-mono">
                       {grandAvgRapor > 0 ? grandAvgRapor.toFixed(1) : "-"}
-                    </span>{" "}
-                    ({raporIRT} IRT)
+                    </span>
                   </p>
-                  <p className="text-xs font-bold text-slate-700">
-                    Modal Akademik 50:50:{" "}
-                    <span className="text-emerald-700 text-sm font-black font-mono">
-                      {modalAkademikSNBP} Poin IRT
+                  <p className="text-[11px] text-slate-600">
+                    Daya Saing T1 / T2 (70/30):{" "}
+                    <span className="text-emerald-700 font-black font-mono">
+                      {analisisT1.peluang > 0 ? `${analisisT1.peluang}%` : "-"}
+                    </span>{" "}
+                    /{" "}
+                    <span className="text-blue-800 font-black font-mono">
+                      {analisisT2.peluang > 0 ? `${analisisT2.peluang}%` : "-"}
                     </span>
                   </p>
                 </div>
