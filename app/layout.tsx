@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "TIM PTN — SMA Muhammadiyah 18 Jakarta",
   description:
-    "Pusat Analisis dan Sistem Pengambilan Keputusan Jalur Masuk PTN (SNBP, SNBT, Mandiri & Kedinasan) — School of Champions",
+    "Pusat Analisis dan Sistem Pengambilan Keputusan Jalur Masuk PTN (SNBP, SNBT, Mandiri & Kedinasan) — School of Champion",
   icons: {
-    icon: "/logo.png",
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    icon: "/logo-tim-ptn.png",
+    shortcut: "/logo-tim-ptn.png",
+    apple: "/logo-tim-ptn.png",
   },
 };
 

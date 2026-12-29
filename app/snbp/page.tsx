@@ -380,11 +380,11 @@ export default function ModulSNBPPage() {
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="w-10 h-10 p-1 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
               <img
-                src="/logo.png"
-                alt="Logo SMA Muhammadiyah 18 Jakarta"
-                className="w-full h-full object-contain"
+                src="/logo-tim-ptn.png"
+                alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+                className="w-full h-full object-contain rounded-full"
               />
             </div>
             <div className="text-left min-w-0">

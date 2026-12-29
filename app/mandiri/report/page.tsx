@@ -189,30 +189,35 @@ export default function LaporanResmiMandiriPage() {
 
       {/* LEMBAR CETAK RESMI A4 */}
       <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10 space-y-6 print-card text-left">
-        {/* KOP SURAT FORMAL RESMI DENGAN LOGO SMAM 18 */}
-        <div className="flex items-center gap-4 sm:gap-5 border-b-2 border-slate-900 pb-4 text-center">
+        {/* KOP SURAT FORMAL RESMI DUAL-LOGO SIMETRIS */}
+        <div className="flex items-center justify-between gap-3 sm:gap-4 border-b-2 border-slate-900 pb-4 text-center">
           <img
             src="/logo.png"
             alt="Logo SMA Muhammadiyah 18 Jakarta"
-            className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
+            className="w-16 h-16 sm:w-20 sm:h-20 print:w-[72px] print:h-[72px] object-contain shrink-0"
           />
-          <div className="flex-1 space-y-0.5">
-            <div className="text-[10px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+          <div className="flex-1 min-w-0 space-y-0.5">
+            <div className="text-[9.5px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-wider">
               MAJELIS PENDIDIKAN DASAR DAN MENENGAH DAN PENDIDIKAN NONFORMAL
             </div>
-            <div className="text-[10px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            <div className="text-[9.5px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-wider">
               PIMPINAN CABANG MUHAMMADIYAH KEBAYORAN LAMA
             </div>
-            <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
+            <h1 className="text-base sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
               SMA MUHAMMADIYAH 18 JAKARTA
             </h1>
             <div className="text-[10px] sm:text-[10.5px] font-bold font-mono text-indigo-900 uppercase">
-              TERAKREDITASI &quot;A&quot; &bull; SCHOOL OF CHAMPIONS
+              TIM PTN &mdash; SCHOOL OF CHAMPION
             </div>
-            <p className="text-[10px] text-slate-600">
+            <p className="text-[9.5px] sm:text-[10px] text-slate-600">
               Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan
             </p>
           </div>
+          <img
+            src="/logo-tim-ptn.png"
+            alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+            className="w-16 h-16 sm:w-20 sm:h-20 print:w-[72px] print:h-[72px] object-contain rounded-full shrink-0"
+          />
         </div>
 
         {/* IDENTITAS SISWA & STATUS KELAYAKAN (EDITABLE & FULL KAPITAL) */}

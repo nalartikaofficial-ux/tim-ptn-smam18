@@ -49,12 +49,12 @@ export default function HubPortalLandingPage() {
         }`}
       >
         <div className="flex flex-col items-center space-y-4 px-6 text-center">
-          {/* Logo Sekolah di Splash Screen */}
-          <div className="w-20 h-20 p-2 rounded-2xl bg-white border border-slate-200 shadow-lg flex items-center justify-center">
+          {/* Logo TIM PTN di Splash Screen */}
+          <div className="w-24 h-24 p-1 rounded-full bg-white border border-slate-200 shadow-lg flex items-center justify-center">
             <img
-              src="/logo.png"
-              alt="Logo SMA Muhammadiyah 18 Jakarta"
-              className="w-full h-full object-contain"
+              src="/logo-tim-ptn.png"
+              alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+              className="w-full h-full object-contain rounded-full"
             />
           </div>
           <div className="space-y-1">
@@ -65,7 +65,7 @@ export default function HubPortalLandingPage() {
               SMA Muhammadiyah 18 Jakarta
             </h2>
             <p className="text-xs text-slate-600 font-medium">
-              School of Champions
+              School of Champion
             </p>
           </div>
           <div className="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mt-2">
@@ -81,12 +81,12 @@ export default function HubPortalLandingPage() {
       <header className="border-b border-slate-200/90 bg-white/95 backdrop-blur-md sticky top-0 z-40 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-18 sm:h-20 py-3 sm:py-0 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-            {/* Logo Sekolah di Navbar */}
-            <div className="w-11 h-11 sm:w-12 sm:h-12 p-1 rounded-2xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+            {/* Logo TIM PTN di Navbar */}
+            <div className="w-11 h-11 sm:w-12 sm:h-12 p-0.5 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
               <img
-                src="/logo.png"
-                alt="Logo SMA Muhammadiyah 18 Jakarta"
-                className="w-full h-full object-contain"
+                src="/logo-tim-ptn.png"
+                alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+                className="w-full h-full object-contain rounded-full"
               />
             </div>
             <div className="text-left min-w-0">
@@ -128,7 +128,7 @@ export default function HubPortalLandingPage() {
               Pilih Instrumen Jalur Masuk Perguruan Tinggi Anda
             </h1>
             <p className="text-slate-100/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Layanan konseling akademik dan bimbingan karir siswa SMA Muhammadiyah 18 Jakarta (<i>School of Champions</i>). Pilih salah satu modul analitik di bawah untuk melakukan simulasi, pelacakan kurva belajar, dan evaluasi passing grade resmi.
+              Layanan konseling akademik dan bimbingan karir siswa SMA Muhammadiyah 18 Jakarta (<i>School of Champion</i>). Pilih salah satu modul analitik di bawah untuk melakukan simulasi, pelacakan kurva belajar, dan evaluasi passing grade resmi.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1 md:hidden">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-emerald-200 font-mono text-[11px] font-semibold">
@@ -267,13 +267,22 @@ export default function HubPortalLandingPage() {
       <footer className="border-t border-slate-200 bg-white py-7 mt-10 sm:mt-14 text-xs text-slate-600 font-medium">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-center sm:text-left">
-            {/* Logo Sekolah di Footer */}
-            <div className="w-10 h-10 p-1 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
-              <img
-                src="/logo.png"
-                alt="Logo SMA Muhammadiyah 18 Jakarta"
-                className="w-full h-full object-contain"
-              />
+            {/* Logo Sekolah & TIM PTN di Footer */}
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Logo SMA Muhammadiyah 18 Jakarta"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+                <img
+                  src="/logo-tim-ptn.png"
+                  alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
+                  className="w-full h-full object-contain rounded-full"
+                />
+              </div>
             </div>
             <div>
               <span className="font-bold text-slate-900 block">
@@ -285,7 +294,7 @@ export default function HubPortalLandingPage() {
             </div>
           </div>
           <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
-            &copy; 2026 EduAnalytics DSS Platform &bull; School of Champions
+            &copy; 2026 EduAnalytics DSS Platform &bull; School of Champion
           </p>
         </div>
       </footer>

@@ -7,13 +7,14 @@ Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasa
 ## 1. Identitas & Branding
 
 - **Nama Sekolah:** SMA Muhammadiyah 18 Jakarta
-- **Tagline Resmi:** `"School of Champions"`
+- **Tagline Resmi:** `"School of Champion"`
 - **Alamat Resmi (Seragam di Seluruh Halaman & Kop Surat):**
   `Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`
   - Ganti seluruh varian alamat lama/berbeda (termasuk `Jl. Cipulir I No.15, Kebayoran Lama, Jakarta Selatan` pada footer `app/page.tsx`).
   - Pada kop surat laporan cetak, gunakan alamat inti yang seragam dengan format resmi yang konsisten.
 - **Logo Resmi:**
-  - Wajib menggunakan `/logo.png` dari folder `public/`.
+  - Gunakan `/logo-tim-ptn.png` sebagai identitas utama aplikasi TIM PTN (splash screen, navbar, favicon, dan sisi kanan kop surat).
+  - Pertahankan `/logo.png` sebagai logo resmi SMA Muhammadiyah 18 Jakarta (sisi kiri kop surat dan footer).
   - Tidak boleh ada teks placeholder `"M18"` pada UI di halaman mana pun (termasuk mengganti teks `... M18` pada `app/mandiri/report/page.tsx`). Gunakan `"SMA Muhammadiyah 18 Jakarta"` atau `"SMAM 18"` bila perlu bentuk singkat.
 - **Metadata Aplikasi (`app/layout.tsx`):**
   - Sesuaikan `lang="id"`, `title`, dan `description` agar mencerminkan identitas `TIM PTN — SMA Muhammadiyah 18 Jakarta` (tidak lagi `"Create Next App"`).
@@ -97,7 +98,7 @@ Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasa
 ## 4. Standar Laporan Cetak PDF A4 (`/snbp/report`, `/snbt/report`, `/mandiri/report`)
 
 - **Kop Surat & Pengaturan Cetak:**
-  - Menampilkan kop surat resmi SMA Muhammadiyah 18 Jakarta dengan logo `/logo.png` dan alamat resmi yang seragam (`Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`).
+  - Menampilkan kop surat resmi dual-logo simetris: logo `/logo.png` (kiri, SMA Muhammadiyah 18 Jakarta), judul `SMA MUHAMMADIYAH 18 JAKARTA`, tagline `TIM PTN — SCHOOL OF CHAMPION`, alamat resmi seragam (`Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan`), dan logo `/logo-tim-ptn.png` (kanan, TIM PTN).
   - CSS `@media print` bersih dengan konfigurasi `@page { size: A4 portrait; margin: 8mm; }`.
   - Seluruh elemen navigasi/aksi menggunakan class `.no-print` dan disembunyikan saat cetak (`display: none !important`).
   - Warna latar belakang/grafis wajib tetap tercetak (`-webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;`).
