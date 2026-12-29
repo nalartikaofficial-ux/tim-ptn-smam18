@@ -192,12 +192,12 @@ function ScoreVsThresholdSVG({
     Math.round(minY + ((maxY - minY) * i) / tickCount)
   );
 
-  const W = 385;
-  const H = 172;
+  const W = 390;
+  const H = 200;
   const padL = 36;
   const padR = 14;
-  const padT = 22;
-  const padB = 36;
+  const padT = 26;
+  const padB = 40;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -211,10 +211,10 @@ function ScoreVsThresholdSVG({
   const gapBar = 10;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-[172px] block"
+        className="w-full h-[200px] block"
         role="img"
         aria-label="Grafik perbandingan modal siswa 70/30 terhadap ambang estimasi prodi"
       >
@@ -378,7 +378,7 @@ function TrendLineChartSVG({
 
   if (allValid.length === 0) {
     return (
-      <div className="h-[132px] flex items-center justify-center border border-[#333333] text-[10px] text-[#000000]">
+      <div className="h-[160px] flex items-center justify-center border border-[#333333] text-[10px] text-[#000000]">
         Belum ada data nilai semester untuk {title}.
       </div>
     );
@@ -390,11 +390,11 @@ function TrendLineChartSVG({
   const maxY = Math.min(100, Math.max(minY + 6, Math.ceil(rawMax + 2)));
 
   const W = compact ? 360 : 540;
-  const H = 132;
-  const padL = 32;
-  const padR = 18;
-  const padT = 20;
-  const padB = 22;
+  const H = 160;
+  const padL = 34;
+  const padR = 20;
+  const padT = 24;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -420,12 +420,12 @@ function TrendLineChartSVG({
     pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
   return (
-    <div className="space-y-0.5">
-      <div className="text-[9.5px] font-bold text-[#000000]">{title}</div>
+    <div className="space-y-1">
+      <div className="text-[10px] font-bold text-[#000000]">{title}</div>
 
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-[132px] block"
+        className="w-full h-[160px] block"
         role="img"
         aria-label={`Grafik tren nilai rapor semester 1 sampai 5 untuk ${title}`}
       >
@@ -630,11 +630,13 @@ function SubjectStrengthBarSVG({
     );
   }
 
-  const rowH = 19;
-  const W = 720;
-  const padL = 172;
+  const isDense = validRows.length > 8;
+  const rowH = isDense ? 19 : 24;
+  const barThickness = isDense ? 11 : 13;
+  const W = 780;
+  const padL = 178;
   const padR = 46;
-  const padT = 20;
+  const padT = 18;
   const padB = 14;
   const plotW = W - padL - padR;
   const plotH = validRows.length * rowH;
@@ -683,8 +685,8 @@ function SubjectStrengthBarSVG({
       ))}
 
       {validRows.map((r, i) => {
-        const y = padT + i * rowH + 4;
-        const bh = 11;
+        const y = padT + i * rowH + (rowH - barThickness) / 2;
+        const bh = barThickness;
         const bw = Math.max(2, xOf(r.avg) - padL);
         const shortName =
           r.name.length > 26 ? `${r.name.slice(0, 24)}...` : r.name;
@@ -751,11 +753,11 @@ function SubjectStrengthBarSVG({
   );
 }
 
-// Footer Identik Hal. 1 & Hal. 2
+// Footer Identik Hal. 1 & Hal. 2 (terjangkar di bawah lewat mt-auto)
 function ReportFooter({ pageNumber }: { pageNumber: 1 | 2 }) {
   return (
     <footer
-      className="pt-1.5 border-t border-[#333333] flex items-center justify-between gap-3 text-[9px] text-[#111111] leading-none"
+      className="mt-auto pt-2.5 border-t border-[#333333] flex items-center justify-between gap-3 text-[9px] text-[#111111] leading-none"
       style={{ fontFamily: SANS_FONT }}
     >
       <span className="truncate">
@@ -1148,7 +1150,7 @@ export default function LaporanResmiSNBPPage() {
 
     return (
       <div className="rounded-[2px] border border-[#333333] bg-white flex flex-col justify-between overflow-hidden">
-        <div className="px-3 py-1.5 bg-[#EEF2F6] border-b border-[#333333] flex items-center justify-between gap-2">
+        <div className="px-3.5 py-2 bg-[#EEF2F6] border-b border-[#333333] flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold text-[#1E40AF]">
             Pilihan {slot} - {slot === 1 ? "Prioritas Utama" : "Cadangan"}
           </span>
@@ -1157,7 +1159,7 @@ export default function LaporanResmiSNBPPage() {
           </span>
         </div>
 
-        <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
+        <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
           {target ? (
             <>
               <div>
@@ -1169,14 +1171,14 @@ export default function LaporanResmiSNBPPage() {
                 </div>
               </div>
 
-              <div className="pt-0.5 space-y-1">
+              <div className="pt-0.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     <span className="text-[9.5px] font-semibold text-[#000000]">
                       Estimasi Peluang
                     </span>
                     <span
-                      className="text-[26px] font-bold leading-none tabular-nums"
+                      className="text-[25px] font-bold leading-none tabular-nums"
                       style={{ color: status.color }}
                     >
                       {a.peluang > 0 ? `${a.peluang}%` : "-"}
@@ -1189,7 +1191,7 @@ export default function LaporanResmiSNBPPage() {
                     </strong>
                   </span>
                 </div>
-                <div className="w-full h-[5px] bg-[#D1D5DB] overflow-hidden">
+                <div className="w-full h-[6px] bg-[#D1D5DB] overflow-hidden mt-1.5 mb-2.5">
                   <div
                     className="h-full"
                     style={{
@@ -1200,29 +1202,29 @@ export default function LaporanResmiSNBPPage() {
                 </div>
               </div>
 
-              <table className="w-full text-[9.5px] border-collapse text-[#000000]">
+              <table className="w-full text-[9.8px] border-collapse text-[#000000]">
                 <tbody className="divide-y divide-[#9CA3AF]">
                   <tr>
-                    <td className="py-1 font-medium">
+                    <td className="py-[5.5px] font-medium">
                       Mapel P1{a.p1Name ? ` (${a.p1Name})` : ""}
                     </td>
-                    <td className="py-1 text-right font-bold tabular-nums">
+                    <td className="py-[5.5px] text-right font-bold tabular-nums">
                       {a.avgP1 > 0 ? a.avgP1.toFixed(1) : "-"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">
+                    <td className="py-[5.5px] font-medium">
                       Mapel P2{a.p2Name ? ` (${a.p2Name})` : ""}
                     </td>
-                    <td className="py-1 text-right font-bold tabular-nums">
+                    <td className="py-[5.5px] text-right font-bold tabular-nums">
                       {a.avgP2 > 0 ? a.avgP2.toFixed(1) : "-"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">
+                    <td className="py-[5.5px] font-medium">
                       Kontribusi 70% Pendukung (IRT) / 30% TKA
                     </td>
-                    <td className="py-1 text-right font-bold tabular-nums whitespace-nowrap">
+                    <td className="py-[5.5px] text-right font-bold tabular-nums whitespace-nowrap">
                       {a.kontribusiPendukung > 0
                         ? a.kontribusiPendukung.toFixed(1)
                         : "-"}{" "}
@@ -1231,21 +1233,21 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">Modal 70/30</td>
-                    <td className="py-1 text-right font-bold text-[#1E40AF] tabular-nums">
+                    <td className="py-[5.5px] font-medium">Modal 70/30</td>
+                    <td className="py-[5.5px] text-right font-bold text-[#1E40AF] tabular-nums">
                       {a.modalSNBP > 0 ? a.modalSNBP : "-"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">Ambang Estimasi</td>
-                    <td className="py-1 text-right font-bold text-[#3B82F6] tabular-nums">
+                    <td className="py-[5.5px] font-medium">Ambang Estimasi</td>
+                    <td className="py-[5.5px] text-right font-bold text-[#3B82F6] tabular-nums">
                       {a.ambangEst > 0 ? a.ambangEst : "-"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">Selisih</td>
+                    <td className="py-[5.5px] font-medium">Selisih</td>
                     <td
-                      className="py-1 text-right font-bold tabular-nums"
+                      className="py-[5.5px] text-right font-bold tabular-nums"
                       style={{
                         color:
                           a.gap === null
@@ -1261,24 +1263,24 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">
+                    <td className="py-[5.5px] font-medium">
                       Keketatan (ITK) &amp; Rasio
                     </td>
-                    <td className="py-1 text-right font-bold tabular-nums">
+                    <td className="py-[5.5px] text-right font-bold tabular-nums">
                       {a.itk > 0 ? `${a.itk.toFixed(2)}%` : "-"}
                       {a.rasioPeminat > 0 ? ` (1 : ${a.rasioPeminat})` : ""}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-1 font-medium">Kuota / Peminat</td>
-                    <td className="py-1 text-right font-bold tabular-nums">
+                    <td className="py-[5.5px] font-medium">Kuota / Peminat</td>
+                    <td className="py-[5.5px] text-right font-bold tabular-nums">
                       {a.dayaTampung > 0 ? a.dayaTampung : "-"} /{" "}
                       {a.peminat > 0 ? a.peminat : "-"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="pt-1 font-medium">Tren S5 vs S1</td>
-                    <td className="pt-1 text-right font-bold tabular-nums">
+                    <td className="pt-[5.5px] font-medium">Tren S5 vs S1</td>
+                    <td className="pt-[5.5px] text-right font-bold tabular-nums">
                       {a.trenLabel === "-" || a.trenDelta === null
                         ? "-"
                         : `${a.trenLabel} (${a.trenDelta >= 0 ? "+" : ""}${a.trenDelta.toFixed(1)})`}
@@ -1320,10 +1322,11 @@ export default function LaporanResmiSNBPPage() {
                 margin: 0 !important;
                 padding: 0 !important;
                 border-radius: 0 !important;
-                min-height: 0 !important;
+                min-height: 268mm !important;
                 height: auto !important;
                 overflow: visible !important;
-                display: block !important;
+                display: flex !important;
+                flex-direction: column !important;
                 break-after: page;
                 page-break-after: always;
               }
@@ -1332,7 +1335,7 @@ export default function LaporanResmiSNBPPage() {
                 page-break-after: auto !important;
               }
               .signature-block { break-inside: avoid !important; page-break-inside: avoid !important; }
-              @page { size: A4 portrait; margin: 7mm 9mm; }
+              @page { size: A4 portrait; margin: 8mm 10mm; }
               input:not(.kepsek-name-input), textarea {
                 border: none !important;
                 background: transparent !important;
@@ -1384,11 +1387,11 @@ export default function LaporanResmiSNBPPage() {
       {/* ============================================================ */}
       {/* LEMBAR 1                                                     */}
       {/* ============================================================ */}
-      <section className="report-page max-w-[210mm] mx-auto mb-6 bg-white border border-[#333333] shadow-md p-6 sm:p-[10mm] flex flex-col justify-between gap-4 print:block text-left">
-        <div className="space-y-4 print:space-y-3">
+      <section className="report-page max-w-[210mm] min-h-[297mm] mx-auto mb-6 bg-white border border-[#333333] shadow-md p-6 sm:p-[10mm] flex flex-col text-left">
+        <div className="pb-3">
           {/* 1. KOP SURAT RESMI DUAL-LOGO */}
-          <header>
-            <div className="flex items-center justify-between gap-3 text-center pb-2">
+          <header className="mb-4">
+            <div className="flex items-center justify-between gap-3 text-center pb-2.5">
               <img
                 src="/logo.png"
                 alt="Logo SMA Muhammadiyah 18 Jakarta"
@@ -1445,21 +1448,21 @@ export default function LaporanResmiSNBPPage() {
           </header>
 
           {/* 2. JUDUL & TABEL IDENTITAS SISWA POLOS */}
-          <div className="space-y-3">
+          <div className="mb-4">
             <h2
-              className="text-center text-[17px] font-bold text-[#1E40AF] leading-tight"
+              className="text-center text-[15.5px] sm:text-[17px] font-bold text-[#1E40AF] leading-tight mb-3.5"
               style={{ fontFamily: SERIF_FONT }}
             >
               Laporan Pemetaan Peluang SNBP 2026
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 text-[10px] text-[#000000]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 text-[10.2px] text-[#000000]">
               <table className="w-full border-collapse">
                 <tbody>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium w-28">Nama Siswa</td>
-                    <td className="py-1 px-1 w-2">:</td>
-                    <td className="py-1">
+                    <td className="py-1.5 font-medium w-28">Nama Siswa</td>
+                    <td className="py-1.5 px-1 w-2">:</td>
+                    <td className="py-1.5">
                       <input
                         type="text"
                         value={namaSiswaEdit}
@@ -1473,9 +1476,9 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium">Kelas</td>
-                    <td className="py-1 px-1">:</td>
-                    <td className="py-1">
+                    <td className="py-1.5 font-medium">Kelas</td>
+                    <td className="py-1.5 px-1">:</td>
+                    <td className="py-1.5">
                       <input
                         type="text"
                         value={kelasSiswaEdit}
@@ -1489,9 +1492,9 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium">Rumpun</td>
-                    <td className="py-1 px-1">:</td>
-                    <td className="py-1 font-bold text-[#000000]">{rumpun}</td>
+                    <td className="py-1.5 font-medium">Rumpun</td>
+                    <td className="py-1.5 px-1">:</td>
+                    <td className="py-1.5 font-bold text-[#000000]">{rumpun}</td>
                   </tr>
                 </tbody>
               </table>
@@ -1499,11 +1502,11 @@ export default function LaporanResmiSNBPPage() {
               <table className="w-full border-collapse">
                 <tbody>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium w-44">
+                    <td className="py-1.5 font-medium w-40">
                       Tanggal Konsultasi
                     </td>
-                    <td className="py-1 px-1 w-2">:</td>
-                    <td className="py-1">
+                    <td className="py-1.5 px-1 w-2">:</td>
+                    <td className="py-1.5">
                       <input
                         type="text"
                         value={tanggalDisplay}
@@ -1514,18 +1517,18 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium">Peringkat Paralel</td>
-                    <td className="py-1 px-1">:</td>
-                    <td className="py-1 font-bold text-[#000000] tabular-nums">
+                    <td className="py-1.5 font-medium">Peringkat Paralel</td>
+                    <td className="py-1.5 px-1">:</td>
+                    <td className="py-1.5 font-bold text-[#000000] tabular-nums">
                       {rankingDisplay}
                     </td>
                   </tr>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1 font-medium whitespace-nowrap">
+                    <td className="py-1.5 font-medium whitespace-nowrap">
                       Rerata Rapor / TKA
                     </td>
-                    <td className="py-1 px-1">:</td>
-                    <td className="py-1 font-bold text-[#000000] whitespace-nowrap tabular-nums">
+                    <td className="py-1.5 px-1">:</td>
+                    <td className="py-1.5 font-bold text-[#000000] whitespace-nowrap tabular-nums">
                       {indeksEligible > 0 ? indeksEligible.toFixed(1) : "-"} /{" "}
                       {skorTKA > 0 ? skorTKA : "-"}
                     </td>
@@ -1536,8 +1539,8 @@ export default function LaporanResmiSNBPPage() {
           </div>
 
           {/* 3. ANALISIS PELUANG MASUK PTN */}
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#333333] pb-1">
+          <div className="mb-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#333333] pb-1 mb-2.5">
               <h3 className="text-[11px] font-bold text-[#1E40AF]">
                 Analisis Peluang Masuk PTN
               </h3>
@@ -1547,16 +1550,16 @@ export default function LaporanResmiSNBPPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {renderTargetCard(1, target1, a1)}
               {renderTargetCard(2, target2, a2)}
             </div>
           </div>
 
           {/* 4. GRAFIK SKOR VS AMBANG (58%) & PERTIMBANGAN PILIHAN (42%) */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start pt-1">
-            <div className="sm:col-span-7 space-y-1.5">
-              <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch">
+            <div className="sm:col-span-7 flex flex-col">
+              <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1 mb-2">
                 Perbandingan Modal 70/30 vs Ambang Estimasi
               </h3>
               <ScoreVsThresholdSVG
@@ -1583,12 +1586,12 @@ export default function LaporanResmiSNBPPage() {
               />
             </div>
 
-            <div className="sm:col-span-5 space-y-1.5">
-              <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1">
+            <div className="sm:col-span-5 flex flex-col">
+              <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1 mb-2">
                 Pertimbangan Pilihan
               </h3>
               <div
-                className="pl-3.5 py-0.5 space-y-2 text-[9.8px] text-[#000000] leading-[1.55]"
+                className="flex-1 flex flex-col justify-center pl-4 py-1 space-y-2.5 text-[10px] text-[#000000] leading-[1.6]"
                 style={{ borderLeft: `2.5px solid ${NAVY}` }}
               >
                 {narasiParagraf.map((paragraf, idx) => (
@@ -1606,18 +1609,18 @@ export default function LaporanResmiSNBPPage() {
       {/* ============================================================ */}
       {/* LEMBAR 2                                                     */}
       {/* ============================================================ */}
-      <section className="report-page max-w-[210mm] mx-auto bg-white border border-[#333333] shadow-md p-6 sm:p-[10mm] flex flex-col justify-between gap-3 print:block text-left">
-        <div className="space-y-2.5 print:space-y-2">
+      <section className="report-page max-w-[210mm] min-h-[297mm] mx-auto bg-white border border-[#333333] shadow-md p-6 sm:p-[10mm] flex flex-col text-left">
+        <div className="pb-2">
           {/* 1. HEADER LANJUTAN MINIMALIS */}
-          <header className="pb-1.5 mb-2.5 border-b-[1.5px] border-[#1E40AF] flex items-center justify-between gap-3">
+          <header className="pb-2 mb-3 border-b-[1.5px] border-[#1E40AF] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/logo-tim-ptn.png"
                 alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
-                className="w-7 h-7 object-contain rounded-full shrink-0"
+                className="w-8 h-8 object-contain rounded-full shrink-0"
               />
               <h2
-                className="text-[14.5px] font-bold text-[#1E40AF] leading-tight truncate"
+                className="text-[15px] font-bold text-[#1E40AF] leading-tight truncate"
                 style={{ fontFamily: SERIF_FONT }}
               >
                 Lampiran Analisis Nilai dan Tren Rapor
@@ -1634,13 +1637,13 @@ export default function LaporanResmiSNBPPage() {
           </header>
 
           {/* 2. BAGIAN 1 — GRAFIK GARIS TREN RAPOR S1–S5 */}
-          <div className="space-y-1">
-            <h3 className="text-[10px] font-bold text-[#1E40AF] border-b border-[#333333] pb-0.5 mb-1">
+          <div className="mb-3">
+            <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1 mb-1.5">
               1. Tren Nilai Rapor Semester 1 sampai 5
             </h3>
 
             {pairsAreDifferent ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TrendLineChartSVG
                   title="Pilihan 1 - Mapel Pendukung"
                   p1Label={a1.p1Name}
@@ -1661,7 +1664,7 @@ export default function LaporanResmiSNBPPage() {
                 />
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                 <div className="sm:col-span-9">
                   <TrendLineChartSVG
                     title={
@@ -1678,12 +1681,12 @@ export default function LaporanResmiSNBPPage() {
                     eligibleValues={eligiblePerSem}
                   />
                 </div>
-                <div className="sm:col-span-3 border-l border-[#333333] pl-3 space-y-1.5 text-[9px] text-[#000000] tabular-nums">
-                  <div className="font-bold text-[#1E40AF] text-[9.5px]">
+                <div className="sm:col-span-3 border-l border-[#333333] pl-3.5 space-y-2.5 text-[9.5px] text-[#000000] tabular-nums">
+                  <div className="font-bold text-[#1E40AF] text-[10px]">
                     Perubahan S1 ke S5
                   </div>
                   <div>
-                    <span className="block text-[8.5px]">
+                    <span className="block text-[8.8px]">
                       {t1HasPair
                         ? a1.p1Name || "Mapel P1"
                         : a2.p1Name || "Mapel P1"}
@@ -1695,7 +1698,7 @@ export default function LaporanResmiSNBPPage() {
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[8.5px]">
+                    <span className="block text-[8.8px]">
                       {t1HasPair
                         ? a1.p2Name || "Mapel P2"
                         : a2.p2Name || "Mapel P2"}
@@ -1707,7 +1710,7 @@ export default function LaporanResmiSNBPPage() {
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[8.5px]">
+                    <span className="block text-[8.8px]">
                       Rata-rata Semua Mapel
                     </span>
                     <strong>{getDeltaText(eligiblePerSem)}</strong>
@@ -1718,12 +1721,12 @@ export default function LaporanResmiSNBPPage() {
           </div>
 
           {/* 3. BAGIAN 2 — GRAFIK BATANG HORIZONTAL PROFIL MAPEL */}
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#333333] pb-0.5 mb-1">
-              <h3 className="text-[10px] font-bold text-[#1E40AF]">
+          <div className="mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#333333] pb-1 mb-1.5">
+              <h3 className="text-[10.5px] font-bold text-[#1E40AF]">
                 2. Profil Kekuatan per Mata Pelajaran
               </h3>
-              <div className="flex items-center gap-3 text-[8.8px] text-[#000000]">
+              <div className="flex items-center gap-3.5 text-[9px] text-[#000000]">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     className="w-2.5 h-2 inline-block"
@@ -1757,12 +1760,12 @@ export default function LaporanResmiSNBPPage() {
           </div>
 
           {/* 4. BAGIAN 3 — TABEL REKAPITULASI NILAI RAPOR S1–S5 */}
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between mb-1">
-              <h3 className="text-[10px] font-bold text-[#1E40AF]">
+          <div className="mb-3">
+            <div className="flex items-baseline justify-between mb-1.5">
+              <h3 className="text-[10.5px] font-bold text-[#1E40AF]">
                 3. Rekapitulasi Nilai Rapor Semester 1 sampai 5
               </h3>
-              <span className="text-[9px] text-[#000000] tabular-nums">
+              <span className="text-[9.5px] text-[#000000] tabular-nums">
                 Indeks Eligible:{" "}
                 <strong>
                   {indeksEligible > 0 ? indeksEligible.toFixed(1) : "-"}
@@ -1771,82 +1774,86 @@ export default function LaporanResmiSNBPPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-[9.2px] text-[#000000] border-collapse border border-[#333333]">
+              <table className="w-full min-w-[560px] text-left text-[9.5px] text-[#000000] border-collapse border border-[#333333]">
                 <thead>
                   <tr className="bg-[#EEF2F6] text-[#000000] border-b border-[#333333]">
-                    <th className="px-2 py-1 print:py-[3px] font-bold border-r border-[#333333]">
+                    <th className={`px-2.5 font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Mata Pelajaran
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Smt 1
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Smt 2
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Smt 3
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Smt 4
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Smt 5
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Rerata
                     </th>
-                    <th className="px-1.5 py-1 print:py-[3px] text-center font-bold border-r border-[#333333]">
+                    <th className={`px-2 text-center font-bold border-r border-[#333333] ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Perubahan
                     </th>
-                    <th className="px-2 py-1 print:py-[3px] text-center font-bold">
+                    <th className={`px-2.5 text-center font-bold ${subjectRows.length > 8 ? "py-1" : "py-1.5"}`}>
                       Peran
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#333333]">
                   {subjectRows.length > 0 ? (
-                    subjectRows.map((row) => (
-                      <tr key={row.id}>
-                        <td className="px-2 py-[3px] font-semibold border-r border-[#333333]">
-                          {row.name}
-                        </td>
-                        {[0, 1, 2, 3, 4].map((idx) => (
-                          <td
-                            key={idx}
-                            className={`px-1.5 py-[3px] text-center tabular-nums border-r border-[#333333] ${
-                              idx === 4 ? "font-semibold" : "font-medium"
-                            }`}
-                          >
-                            {row.vals[idx] > 0 ? row.vals[idx] : "-"}
+                    subjectRows.map((row) => {
+                      const cellPy =
+                        subjectRows.length > 8 ? "py-[3px]" : "py-[5px]";
+                      return (
+                        <tr key={row.id}>
+                          <td className={`px-2.5 ${cellPy} font-semibold border-r border-[#333333]`}>
+                            {row.name}
                           </td>
-                        ))}
-                        <td className="px-1.5 py-[3px] text-center font-bold tabular-nums border-r border-[#333333]">
-                          {row.avg > 0 ? row.avg.toFixed(1) : "-"}
-                        </td>
-                        <td
-                          className="px-1.5 py-[3px] text-center font-bold tabular-nums border-r border-[#333333]"
-                          style={{
-                            color:
-                              row.delta === null
-                                ? BLACK
-                                : row.delta > 0
-                                ? "#0F5132"
-                                : row.delta < 0
-                                ? "#842029"
-                                : BLACK,
-                          }}
-                        >
-                          {row.delta === null
-                            ? "-"
-                            : row.delta > 0
-                            ? `+${row.delta.toFixed(1)}`
-                            : row.delta.toFixed(1)}
-                        </td>
-                        <td className="px-2 py-[3px] text-center font-medium tabular-nums">
-                          {row.roles.length > 0 ? row.roles.join(", ") : "-"}
-                        </td>
-                      </tr>
-                    ))
+                          {[0, 1, 2, 3, 4].map((idx) => (
+                            <td
+                              key={idx}
+                              className={`px-2 ${cellPy} text-center tabular-nums border-r border-[#333333] ${
+                                idx === 4 ? "font-semibold" : "font-medium"
+                              }`}
+                            >
+                              {row.vals[idx] > 0 ? row.vals[idx] : "-"}
+                            </td>
+                          ))}
+                          <td className={`px-2 ${cellPy} text-center font-bold tabular-nums border-r border-[#333333]`}>
+                            {row.avg > 0 ? row.avg.toFixed(1) : "-"}
+                          </td>
+                          <td
+                            className={`px-2 ${cellPy} text-center font-bold tabular-nums border-r border-[#333333]`}
+                            style={{
+                              color:
+                                row.delta === null
+                                  ? BLACK
+                                  : row.delta > 0
+                                  ? "#0F5132"
+                                  : row.delta < 0
+                                  ? "#842029"
+                                  : BLACK,
+                            }}
+                          >
+                            {row.delta === null
+                              ? "-"
+                              : row.delta > 0
+                              ? `+${row.delta.toFixed(1)}`
+                              : row.delta.toFixed(1)}
+                          </td>
+                          <td className={`px-2.5 ${cellPy} text-center font-medium tabular-nums`}>
+                            {row.roles.length > 0 ? row.roles.join(", ") : "-"}
+                          </td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan={9} className="p-2.5 text-center">
@@ -1859,17 +1866,17 @@ export default function LaporanResmiSNBPPage() {
             </div>
           </div>
 
-          {/* 5. CATATAN PEMBIMBING BK (BERSIH, TANPA DOUBLE BORDER & RESIZE ICON) */}
+          {/* 5. CATATAN PEMBIMBING BK */}
           <div
-            className="mt-2 pl-3 py-1 space-y-0.5 text-[9.2px] text-[#000000]"
+            className="px-3.5 py-1.5 mb-2.5 space-y-0.5 text-[9.5px] text-[#000000]"
             style={{ borderLeft: `2.5px solid ${NAVY}` }}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-bold text-[#1E40AF] text-[9.5px]">
+              <span className="font-bold text-[#1E40AF] text-[9.8px]">
                 Catatan Pembimbing BK
               </span>
               {strongestSubj && weakestSubj && (
-                <span className="text-[8.8px] text-[#000000] tabular-nums">
+                <span className="text-[9px] text-[#000000] tabular-nums">
                   Tertinggi: <strong>{strongestSubj.name}</strong> (
                   {strongestSubj.avg.toFixed(1)}), perlu penguatan:{" "}
                   <strong>{weakestSubj.name}</strong> (
@@ -1884,29 +1891,26 @@ export default function LaporanResmiSNBPPage() {
               value={catatanEdit}
               onChange={(e) => setCatatanEdit(e.target.value)}
               placeholder="Tuliskan catatan konseling dan arahan belajar siswa..."
-              className="w-full border-0 bg-transparent outline-none resize-none overflow-hidden hover:bg-slate-50 focus:bg-blue-50/50 text-[9.2px] leading-[1.35] text-[#000000] print:hidden"
+              className="w-full border-0 bg-transparent outline-none resize-none overflow-hidden hover:bg-slate-50 focus:bg-blue-50/50 text-[9.5px] leading-[1.45] text-[#000000] print:hidden"
             />
-            <p className="hidden print:block text-[9.2px] leading-[1.35] text-[#000000] whitespace-pre-line">
+            <p className="hidden print:block text-[9.5px] leading-[1.45] text-[#000000] whitespace-pre-line">
               {catatanEdit || DEFAULT_CATATAN_BK}
             </p>
           </div>
-        </div>
 
-        {/* BOTTOM GROUP: CATATAN PEMETAAN + PENGESAHAN + FOOTER */}
-        <div className="mt-2 space-y-2.5 print:space-y-2">
           {/* 6. KOTAK CATATAN PEMETAAN */}
           <div
-            className="px-3 py-1.5 space-y-0.5 text-[#000000]"
+            className="px-3.5 py-2 mb-3.5 space-y-0.5 text-[#000000]"
             style={{
               backgroundColor: "#F6F7F9",
               border: "1px solid #475569",
               borderLeft: `3.5px solid ${NAVY}`,
             }}
           >
-            <div className="text-[9px] font-bold text-[#1E40AF]">
+            <div className="text-[9.5px] font-bold text-[#1E40AF]">
               Catatan Pemetaan
             </div>
-            <p className="text-[8.8px] leading-[1.35] text-[#000000]">
+            <p className="text-[9.2px] leading-[1.45] text-[#000000]">
               Perhitungan dengan bobot 70% mata pelajaran pendukung dan 30% skor
               TKA, estimasi ambang prodi, klaster keketatan, serta persentase
               peluang pada laporan ini dibuat sebagai acuan internal TIM-PTN SMA
@@ -1916,14 +1920,14 @@ export default function LaporanResmiSNBPPage() {
           </div>
 
           {/* 7. PENGESAHAN (TANGGAL RATA KANAN, BLOK TTD RATA TENGAH DI KANAN) */}
-          <div className="signature-block break-inside-avoid mt-2.5 space-y-1.5 text-[#000000]">
+          <div className="signature-block break-inside-avoid text-[#000000]">
             {/* Baris Tanggal rata kanan mentok ke margin kanan */}
-            <div className="w-full text-right text-[9.5px] leading-snug">
+            <div className="w-full text-right text-[9.8px] leading-snug mb-1">
               <span>Jakarta, </span>
               <div className="inline-grid items-center justify-items-end align-baseline">
                 <span
                   aria-hidden="true"
-                  className="invisible col-start-1 row-start-1 whitespace-pre text-[9.5px]"
+                  className="invisible col-start-1 row-start-1 whitespace-pre text-[9.8px]"
                 >
                   {tanggalDisplay || " "}
                 </span>
@@ -1932,22 +1936,22 @@ export default function LaporanResmiSNBPPage() {
                   value={tanggalDisplay}
                   onChange={(e) => setTanggalEdit(e.target.value)}
                   aria-label="Tanggal Pengesahan"
-                  className="col-start-1 row-start-1 w-full min-w-0 border-0 bg-transparent p-0 text-right text-[9.5px] text-[#000000] outline-none hover:bg-slate-50 focus:bg-blue-50/50 print:bg-transparent"
+                  className="col-start-1 row-start-1 w-full min-w-0 border-0 bg-transparent p-0 text-right text-[9.8px] text-[#000000] outline-none hover:bg-slate-50 focus:bg-blue-50/50 print:bg-transparent"
                 />
               </div>
             </div>
 
             {/* Blok Tanda Tangan di kanan halaman dengan seluruh isi rata tengah */}
             <div className="ml-auto w-fit min-w-[230px] text-center break-inside-avoid">
-              <p className="text-[9.5px] text-[#000000] leading-snug text-center">
+              <p className="text-[9.8px] text-[#000000] leading-snug text-center">
                 Mengetahui,
               </p>
-              <p className="text-[9.5px] font-bold text-[#000000] leading-snug text-center">
+              <p className="text-[9.8px] font-bold text-[#000000] leading-snug text-center">
                 Kepala SMA Muhammadiyah 18 Jakarta
               </p>
 
               {/* Ruang tanda tangan basah / cap sekolah */}
-              <div className="h-11" />
+              <div className="h-14" />
 
               {/* Nama Kepala Sekolah dengan garis bawah sepanjang teks namanya */}
               <div className="inline-grid items-center justify-items-center">
@@ -1973,7 +1977,7 @@ export default function LaporanResmiSNBPPage() {
                 <div className="inline-grid items-center justify-items-center">
                   <span
                     aria-hidden="true"
-                    className="invisible col-start-1 row-start-1 whitespace-pre text-[9px]"
+                    className="invisible col-start-1 row-start-1 whitespace-pre text-[9.2px]"
                   >
                     {nbmKepsekEdit || " "}
                   </span>
@@ -1982,18 +1986,16 @@ export default function LaporanResmiSNBPPage() {
                     value={nbmKepsekEdit}
                     onChange={(e) => setNbmKepsekEdit(e.target.value)}
                     aria-label="NBM Kepala Sekolah"
-                    className="col-start-1 row-start-1 w-full min-w-0 border-0 bg-transparent p-0 text-center text-[9px] text-[#000000] outline-none hover:bg-slate-50 focus:bg-blue-50/50 print:bg-transparent tabular-nums"
+                    className="col-start-1 row-start-1 w-full min-w-0 border-0 bg-transparent p-0 text-center text-[9.2px] text-[#000000] outline-none hover:bg-slate-50 focus:bg-blue-50/50 print:bg-transparent tabular-nums"
                   />
                 </div>
               </div>
             </div>
           </div>
-
-          {/* 8. FOOTER HALAMAN 2 */}
-          <div className="mt-2">
-            <ReportFooter pageNumber={2} />
-          </div>
         </div>
+
+        {/* 8. FOOTER HALAMAN 2 (TERJANGKAR MT-AUTO SEJAJAR HALAMAN 1) */}
+        <ReportFooter pageNumber={2} />
       </section>
     </div>
   );
