@@ -324,7 +324,7 @@ export default function ModulSNBTPage() {
                     onClick={() => setJenjangFilter(j)}
                     className={`px-3 py-1 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
                       jenjangFilter === j
-                        ? "bg-[#1e3a8a] text-white shadow-2xs"
+                        ? "bg-[#1E40AF] text-white shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -394,11 +394,11 @@ export default function ModulSNBTPage() {
               />
             </div>
             <div className="text-left min-w-0">
-              <span className="text-xs sm:text-sm font-black tracking-tight text-[#1e3a8a] uppercase block truncate">
+              <span className="text-xs sm:text-sm font-black tracking-tight text-[#1E40AF] uppercase block truncate">
                 SMA Muhammadiyah 18 Jakarta
               </span>
-              <span className="text-[10px] text-blue-800 font-mono font-bold block truncate">
-                MODUL ANALISIS &amp; DIAGNOSTIK SNBT 2026
+              <span className="text-[10px] text-[#1E40AF] font-mono font-bold block truncate">
+                MODUL ANALISIS &amp; DIAGNOSTIK SNBT 2027
               </span>
             </div>
           </div>
@@ -415,7 +415,7 @@ export default function ModulSNBTPage() {
       {/* KONTEN UTAMA MODUL SNBT */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
         {/* BANNER MODUL */}
-        <div className="bg-gradient-to-r from-slate-900 via-[#1e3a8a] to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left">
+        <div className="bg-gradient-to-r from-slate-900 via-[#1E40AF] to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left">
           <div className="space-y-1.5">
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-black uppercase tracking-wider">
               Diagnostik Terstandarisasi
@@ -805,7 +805,7 @@ export default function ModulSNBTPage() {
             <button
               type="button"
               onClick={handleProceedToReport}
-              className="w-full py-4 bg-[#1e3a8a] hover:bg-blue-900 text-white font-bold rounded-2xl transition text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-4 bg-[#1E40AF] hover:bg-[#1D4ED8] text-white font-bold rounded-2xl transition text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
             >
               <BarChart3 className="w-4 h-4" />
               <span>

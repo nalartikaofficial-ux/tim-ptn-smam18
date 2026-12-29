@@ -992,7 +992,7 @@ export default function ModulSNBPPage() {
                 SMA Muhammadiyah 18 Jakarta
               </span>
               <span className="text-[10px] text-[#1E40AF] font-mono font-bold block truncate">
-                MODUL ANALISIS &amp; RASIONALISASI SNBP 2026
+                MODUL ANALISIS &amp; RASIONALISASI SNBP 2027
               </span>
             </div>
           </div>

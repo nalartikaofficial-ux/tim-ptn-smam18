@@ -1474,7 +1474,7 @@ export default function LaporanResmiSNBPPage() {
               className="text-center text-[15.5px] sm:text-[17px] font-bold text-[#1E40AF] leading-tight mb-3.5"
               style={{ fontFamily: SERIF_FONT }}
             >
-              Laporan Pemetaan Peluang SNBP 2026
+              Laporan Pemetaan Peluang SNBP 2027
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 text-[10.2px] text-[#000000]">

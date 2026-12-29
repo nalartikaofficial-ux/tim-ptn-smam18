@@ -99,7 +99,7 @@ export default function HubPortalLandingPage() {
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-600 font-medium truncate">
-                Pusat Analisis &amp; Sistem Pemetaan Kelulusan PTN 2026
+                Pusat Analisis &amp; Sistem Pemetaan Kelulusan PTN 2027
               </p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function HubPortalLandingPage() {
           <div className="max-w-3xl relative z-10 space-y-4 sm:space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-blue-950 text-[11px] font-black uppercase tracking-wider shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>Sistem Pemetaan Terpadu Angkatan 2026</span>
+              <span>Sistem Pemetaan Terpadu Angkatan 2027</span>
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.15]">
               Pilih Instrumen Jalur Masuk Perguruan Tinggi Anda

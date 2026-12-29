@@ -271,17 +271,17 @@ export default function ModulMandiriPage() {
               />
             </div>
             <div className="text-left min-w-0">
-              <span className="text-xs sm:text-sm font-black tracking-tight text-[#1e3a8a] uppercase block truncate">
+              <span className="text-xs sm:text-sm font-black tracking-tight text-[#1E40AF] uppercase block truncate">
                 SMA Muhammadiyah 18 Jakarta
               </span>
-              <span className="text-[10px] text-indigo-900 font-mono font-bold block truncate">
-                MODUL MANDIRI PTN &amp; SPMB BKN 2026
+              <span className="text-[10px] text-[#1E40AF] font-mono font-bold block truncate">
+                MODUL MANDIRI PTN &amp; SPMB BKN 2027
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" />
             <span className="font-mono text-xs font-bold text-slate-700 hidden sm:inline">
               Regulasi Mandiri &amp; SPMB BKN
             </span>
@@ -853,7 +853,7 @@ export default function ModulMandiriPage() {
             <button
               type="button"
               onClick={handleProceedToReport}
-              className="w-full py-4 bg-[#1e3a8a] hover:bg-blue-900 text-white font-bold rounded-2xl transition text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-4 bg-[#1E40AF] hover:bg-[#1D4ED8] text-white font-bold rounded-2xl transition text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
             >
               <BarChart3 className="w-4 h-4" />
               <span>
