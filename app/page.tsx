@@ -293,9 +293,17 @@ export default function HubPortalLandingPage() {
               </span>
             </div>
           </div>
-          <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
-            &copy; 2026 TIM PTN SMAM 18 Jakarta &bull; School of Champion
-          </p>
+          <div className="flex flex-col items-center sm:items-end gap-1">
+            <Link
+              href="/panduan"
+              className="text-[11px] font-semibold text-[#1E40AF] hover:underline"
+            >
+              Panduan Metodologi
+            </Link>
+            <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
+              &copy; 2026 TIM PTN SMAM 18 Jakarta &bull; School of Champion
+            </p>
+          </div>
         </div>
       </footer>
     </div>
