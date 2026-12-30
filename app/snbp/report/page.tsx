@@ -30,8 +30,14 @@ interface TargetAnalysis {
   mapelPendukungIRT?: number;
   kontribusiPendukung?: number;
   kontribusiTKA?: number;
+  raporSemuaMapel800?: number;
+  modalRaporSNBP?: number;
   tkaTerbobot?: number;
   jumlahCocokTKA?: number;
+  selisihTKAVsRapor?: number;
+  betaLinearitas?: number;
+  betaValidasi?: number;
+  betaBottleneck?: number;
   betaTKA?: number;
   adaBottleneckTKA?: boolean;
   tkaSource?: string;
@@ -59,8 +65,14 @@ interface NormalizedTarget {
   mapelPendukungIRT: number;
   kontribusiPendukung: number;
   kontribusiTKA: number;
+  raporSemuaMapel800: number;
+  modalRaporSNBP: number;
   tkaTerbobot: number;
   jumlahCocokTKA: number;
+  selisihTKAVsRapor: number;
+  betaLinearitas: number;
+  betaValidasi: number;
+  betaBottleneck: number;
   betaTKA: number;
   adaBottleneckTKA: boolean;
   tkaSource: string;
@@ -83,11 +95,14 @@ interface SNBPReportData {
   kelasSiswa?: string;
   rankingParalel?: number | string | null;
   rumpun?: string;
+  statusEligible?: "Eligible" | "Tidak Eligible";
   tanggal?: string;
   target1?: ProdiReport | null;
   target2?: ProdiReport | null;
   grandAvgRapor?: number;
   indeksEligible?: number;
+  raporSemuaMapel800?: number;
+  modalRaporSNBP?: number;
   indeksEligiblePerSemester?: number[];
   raporIRT?: number;
   skorTKA?: number;
@@ -95,6 +110,7 @@ interface SNBPReportData {
     skala?: "100" | "800";
     wajib?: { mapel: string; nilai: number }[];
     pilihan?: { mapel: string; nilai: number }[];
+    rataBiasa?: number;
     rataBiasaAsli?: number;
     rataBiasa800?: number;
   } | null;
@@ -171,7 +187,7 @@ const getStatusInfo = (peluang: number) => {
   return { label: "Sangat Ketat", color: "#842029", bar: "#842029" };
 };
 
-// Inline SVG: Bar Chart Perbandingan Modal 70/30 vs Ambang Estimasi
+// Inline SVG: Bar Chart Perbandingan Modal 50/50 vs Ambang Estimasi
 function ScoreVsThresholdSVG({
   items,
 }: {
@@ -233,7 +249,7 @@ function ScoreVsThresholdSVG({
         viewBox={`0 0 ${W} ${H}`}
         className="w-full h-[186px] block"
         role="img"
-        aria-label="Grafik perbandingan modal siswa 70/30 terhadap ambang estimasi prodi"
+        aria-label="Grafik perbandingan modal rapor SNBP 50/50 terhadap ambang estimasi prodi"
       >
         {ticks.map((t, i) => {
           const y = yOf(t);
@@ -356,7 +372,7 @@ function ScoreVsThresholdSVG({
               className="w-2.5 h-2.5 inline-block"
               style={{ backgroundColor: NAVY }}
             />
-            Modal 70/30
+            Modal 50/50
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -961,12 +977,22 @@ export default function LaporanResmiSNBPPage() {
     const mapelPendukungIRT = safeNumber(analisis?.mapelPendukungIRT);
     const kontribusiPendukung = safeNumber(analisis?.kontribusiPendukung);
     const kontribusiTKA = safeNumber(analisis?.kontribusiTKA);
+    const raporSemuaMapel800 = safeNumber(
+      analisis?.raporSemuaMapel800 ?? data.raporSemuaMapel800 ?? data.raporIRT
+    );
+    const modalRaporSNBP = safeNumber(
+      analisis?.modalRaporSNBP ?? analisis?.modalSNBP
+    );
     const tkaTerbobot = safeNumber(analisis?.tkaTerbobot ?? skorTKA);
     const jumlahCocokTKA = safeNumber(analisis?.jumlahCocokTKA);
+    const selisihTKAVsRapor = safeNumber(analisis?.selisihTKAVsRapor);
+    const betaLinearitas = safeNumber(analisis?.betaLinearitas);
+    const betaValidasi = safeNumber(analisis?.betaValidasi);
+    const betaBottleneck = safeNumber(analisis?.betaBottleneck);
     const betaTKA = safeNumber(analisis?.betaTKA);
     const adaBottleneckTKA = Boolean(analisis?.adaBottleneckTKA);
     const tkaSource = String(analisis?.tkaSource || (data.tkaDetail ? "5mapel" : "legacy"));
-    const modalSNBP = safeNumber(analisis?.modalSNBP);
+    const modalSNBP = safeNumber(analisis?.modalRaporSNBP ?? analisis?.modalSNBP);
     const ambangEst =
       analisis && safeNumber(analisis.ambangEst) > 0
         ? safeNumber(analisis.ambangEst)
@@ -998,8 +1024,14 @@ export default function LaporanResmiSNBPPage() {
       mapelPendukungIRT,
       kontribusiPendukung,
       kontribusiTKA,
+      raporSemuaMapel800,
+      modalRaporSNBP,
       tkaTerbobot,
       jumlahCocokTKA,
+      selisihTKAVsRapor,
+      betaLinearitas,
+      betaValidasi,
+      betaBottleneck,
       betaTKA,
       adaBottleneckTKA,
       tkaSource,
@@ -1249,18 +1281,18 @@ export default function LaporanResmiSNBPPage() {
                   </tr>
                   <tr>
                     <td className="py-[5.5px] font-medium">
-                      Kontribusi 70% Pendukung (IRT) / 30% TKA
+                      {a.tkaSource === "5mapel"
+                        ? "TKA Terbobot (5 Mapel) / β_TKA"
+                        : "Kontribusi 50% Semua / 50% P1-P2"}
                     </td>
                     <td className="py-[5.5px] text-right font-bold tabular-nums whitespace-nowrap">
-                      {a.kontribusiPendukung > 0
-                        ? a.kontribusiPendukung.toFixed(1)
-                        : "-"}{" "}
-                      /{" "}
-                      {a.kontribusiTKA > 0 ? a.kontribusiTKA.toFixed(1) : "-"}
+                      {a.tkaSource === "5mapel"
+                        ? `${a.tkaTerbobot > 0 ? a.tkaTerbobot : "-"} (${a.jumlahCocokTKA}/2) / ${a.betaTKA > 0 ? `+${a.betaTKA}` : a.betaTKA}`
+                        : `${a.raporSemuaMapel800 > 0 ? Math.round(0.5 * a.raporSemuaMapel800) : "-"} / ${a.mapelPendukungIRT > 0 ? Math.round(0.5 * a.mapelPendukungIRT) : "-"}`}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-[5.5px] font-medium">Modal 70/30</td>
+                    <td className="py-[5.5px] font-medium">Modal 50/50</td>
                     <td className="py-[5.5px] text-right font-bold text-[#1E40AF] tabular-nums">
                       {a.modalSNBP > 0 ? a.modalSNBP : "-"}
                     </td>
@@ -1540,9 +1572,21 @@ export default function LaporanResmiSNBPPage() {
                     </td>
                   </tr>
                   <tr className="border-b border-[#666666]">
-                    <td className="py-1.5 font-medium">Rumpun</td>
+                    <td className="py-1.5 font-medium">Rumpun / Status</td>
                     <td className="py-1.5 px-1">:</td>
-                    <td className="py-1.5 font-bold text-[#000000]">{rumpun}</td>
+                    <td className="py-1.5 font-bold text-[#000000] whitespace-nowrap">
+                      {rumpun} &bull;{" "}
+                      <span
+                        style={{
+                          color:
+                            data.statusEligible === "Tidak Eligible"
+                              ? "#842029"
+                              : "#0F5132",
+                        }}
+                      >
+                        {data.statusEligible || "Eligible"} (Kurikulum)
+                      </span>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -1594,8 +1638,8 @@ export default function LaporanResmiSNBPPage() {
               </h3>
               <span className="text-[9px] text-[#000000]">
                 {data.tkaDetail
-                  ? "Bobot internal: 70% dua mapel pendukung dan 30% TKA berbobot (5 mapel: 3 wajib + 2 pilihan)"
-                  : "Bobot internal: 70% dua mapel pendukung (skala 200-800) dan 30% skor TKA"}
+                  ? "Estimasi internal: 50% semua mapel + 50% P1/P2, divalidasi TKA 5 mapel (200-800)"
+                  : "Estimasi internal: 50% semua mapel + 50% dua mapel pendukung (skala 200-800)"}
               </span>
             </div>
 
@@ -1609,7 +1653,7 @@ export default function LaporanResmiSNBPPage() {
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch">
             <div className="sm:col-span-7 flex flex-col">
               <h3 className="text-[10.5px] font-bold text-[#1E40AF] border-b border-[#333333] pb-1 mb-2">
-                Perbandingan Modal 70/30 vs Ambang Estimasi
+                Perbandingan Modal 50/50 vs Ambang Estimasi
               </h3>
               <ScoreVsThresholdSVG
                 items={[
@@ -1960,11 +2004,12 @@ export default function LaporanResmiSNBPPage() {
               Catatan Pemetaan
             </div>
             <p className="text-[9.2px] leading-[1.4] text-[#000000]">
-              Perhitungan dengan bobot 70% mata pelajaran pendukung dan 30% skor
-              TKA, estimasi ambang prodi, klaster keketatan, serta persentase
-              peluang pada laporan ini dibuat sebagai acuan internal TIM-PTN SMA
-              Muhammadiyah 18 Jakarta untuk pendampingan siswa. Angka tersebut
-              bukan rumus resmi SNPMB atau PTN dan bukan jaminan kelulusan.
+              Pemetaan dengan modal rapor SNBP 50/50 (50% rata-rata semua mapel
+              dan 50% dua mapel pendukung), validator 5 nilai TKA skala 200-800,
+              estimasi ambang prodi, dan klaster keketatan adalah acuan internal
+              TIM-PTN SMA Muhammadiyah 18 Jakarta. Status eligible ditetapkan
+              oleh kurikulum, dan angka ini bukan rumus resmi SNPMB/PTN maupun
+              jaminan kelulusan.
             </p>
           </div>
 

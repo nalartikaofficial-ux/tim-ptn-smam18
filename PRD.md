@@ -43,42 +43,41 @@ Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasa
 ## 3. Rumus Baku per Modul
 
 ### 3.1 Modul `/snbp`
-- **Pemisahan Indeks Eligible vs Rumus Peluang PTN:**
-  - **Indeks Eligible (Referensi Semua Mapel):** rata-rata nilai rapor Semester 1–5 (`grandAvgRapor`) dari seluruh mapel yang terisi nilai valid (`> 0`). Ditampilkan terpisah sebagai referensi pemeringkatan sekolah dan **bukan** input utama rumus peluang prodi.
-  - **2 Mapel Pendukung per Target (`P1` & `P2`):** siswa memilih 2 mapel pendukung jurusan pada masing-masing kartu Target 1 dan Target 2. `avgPendukung` dihitung dari rata-rata semester 1–5 nilai valid (`> 0`) mapel pendukung terpilih (`0` jika belum ada nilai valid).
-  - Konversi `avgPendukung` skala `0–100` ke skala baku `200–800`:
+- **Pemisahan Status Eligible Kurikulum vs Pemetaan Peluang PTN:**
+  - **Status Eligible (`Eligible` / `Tidak Eligible`):** ditetapkan langsung dari data kurikulum sekolah (input manual eksplisit, bukan dihitung oleh rumus aplikasi). `Peringkat Kuota (Arsip Kurikulum)` disimpan sebagai arsip dan **tidak** menambah `betaBonus` ke peluang PTN (`betaBonus = 0`).
+  - **2 Mapel Pendukung per Target (`P1` & `P2`):** rata-rata semester 1–5 nilai valid (`> 0`) mapel pendukung terpilih (`0` jika belum ada nilai valid), dikonversi ke skala `200–800`:
     $$
     \text{mapelPendukungIRT} = \begin{cases}
     \text{round}\!\left(200 + \dfrac{\text{avgPendukung}}{100} \times 600\right), & \text{jika } \text{avgPendukung} > 0 \\
     0, & \text{lainnya}
     \end{cases}
     $$
-  - **Modal SNBP per Target (70% Mapel Pendukung + 30% TKA Berbobot 5 Mapel):**
+  - **Modal Rapor SNBP `50/50` (Skala `200–800`):**
     $$
-    \text{modalSNBP} = \begin{cases}
-    \text{round}(0.7 \times \text{mapelPendukungIRT} + 0.3 \times \text{tkaTerbobot}), & \text{jika target, pendukung, \& TKA valid} \\
-    0, & \text{lainnya}
-    \end{cases}
+    \text{raporSemuaMapel800} = \text{round}\!\left(200 + \dfrac{\text{grandAvgRapor}}{100} \times 600\right)
     $$
-  - **Normalisasi & Pembobotan Dinamis TKA (`lib/peluang-engine.ts` — `hitungTKATerbobot`):**
-    - Menerima hingga 5 nilai TKA (**3 Wajib:** `Bahasa Indonesia`, `Matematika`, `Bahasa Inggris`; **2 Pilihan:** dari daftar mapel `P1`/`P2`) dengan pilihan `skala`: `"100"` (`200 + (nilai/100) × 600`) atau `"800"` (langsung clamp `200–800`).
+    $$
+    \text{modalRaporSNBP} = \text{round}\!\left(0.50 \times \text{raporSemuaMapel800} + 0.50 \times \text{mapelPendukungIRT}\right)
+    $$
+  - **Validator 5 Nilai TKA Langsung Skala `200–800` (`lib/peluang-engine.ts` — `clampSkalaTKA800` & `hitungTKATerbobot`):**
+    - Menerima hingga 5 nilai TKA langsung skala `200–800` (**3 Wajib:** `Bahasa Indonesia`, `Matematika`, `Bahasa Inggris`; **2 Pilihan:** dari daftar mapel `P1`/`P2`).
     - **Alias pencocokan kanonis** memastikan `Matematika` / `Matematika Umum` / `Matematika Wajib` terpisah tegas dari `Matematika Tingkat Lanjut` / `Matematika Lanjut` / `Matematika TL`, serta menyamakan `B. Indonesia` / `B. Inggris` / `Sejarah TL` / `PKn`.
-    - **Bobot `1` vs `3`:** tiap mapel valid memiliki bobot dasar `w = 1`, dan menjadi **`w = 3`** apabila cocok dengan `P1` atau `P2` target prodi terkait.
-    - **`tkaTerbobot800`:** `Math.round(sum(w × s800) / sum(w))`.
-    - **Koreksi `betaTKA` (clamp `[-10, 4]`):**
-      - `betaLinearitas`: **`+4`** jika `jumlahCocok === 2` dan semua skor mapel cocok `≥ 650` (`≥ 75` skala 100); **`-4`** jika `jumlahCocok === 0` (dengan min. 4 mapel terisi); selain itu `0`.
-      - `betaBottleneck`: **`-6`** jika ada mapel valid `< 500` (`< 50` skala 100); selain itu `0`.
-    - **Backward-compatible:** bila `tkaDetail` belum ada di `localStorage` lama, laporan tetap fallback mulus ke `skorTKA` tunggal lama (`betaTKA = 0`).
+    - **Bobot `1` vs `3`:** bobot dasar `w = 1`, dan menjadi **`w = 3`** apabila cocok dengan `P1` atau `P2` target prodi terkait.
+    - **`tkaTerbobot`:** `Math.round(sum(w × nilai) / sum(w))`.
+    - **Koreksi `betaTKA` (clamp `[-18, 10]`):**
+      - `betaLinearitas`: **`+4`** jika `jumlahCocok === 2` dan semua skor mapel cocok `≥ 650`; **`-4`** jika `jumlahCocok === 0` (min. 4 mapel terisi); selain itu `0`.
+      - `betaValidasi` (`selisihVsRapor = tkaTerbobot - modalRaporSNBP`): `≥ -20` → **`+6`**, `≥ -60` → **`0`**, `≥ -100` → **`-6`**, `< -100` → **`-12`**.
+      - `betaBottleneck`: **`-6`** jika ada mapel valid `< 500`; selain itu `0`.
+    - **Backward-compatible:** bila `tkaDetail` belum ada di `localStorage` lama, laporan tetap fallback aman ke `skorTKA` lama skala `200–800` (`betaTKA = 0`).
   - **Fungsi Peluang Sigmoid (`hitungPeluangSigmoid`, default `s = 32` untuk SNBP):**
-    - `gapEfektif = Math.round(gapDasar + betaPerforma + betaBonus + betaTKA + faktorITK + betaUrutan)`
+    - `gapEfektif = Math.round(gapDasar + betaPerforma + betaBonus + betaTKA + faktorITK + betaUrutan)` (`betaBonus = 0`).
     - `peluang = clamp(Math.round(100 / (1 + Math.exp(-gapEfektif / s))), 5, 92)`.
-- **Peta Persaingan Prodi & Rasionalisasi (Estimasi Internal):**
+- **Peta Persaingan Prodi & Rasionalisasi (Estimasi Internal TIM-PTN):**
   - **ITK / Keketatan:** `peminat > 0 ? (dayaTampung / peminat) * 100 : 0`.
   - **Klaster Keketatan:** `A1` (`≤ 3%`), `A2` (`> 3–6%`), `A3` (`> 6–10%`), `B` (`> 10–20%`), `C` (`> 20–35%`), `D` (`> 35%`), atau `"-"` bila data daya tampung/peminat kosong.
-  - **Estimasi Daya Saing (`calcPeluangSNBP`):** menggunakan `modalSNBP` terhadap `passingGrade`, rasio daya tampung/peminat, dan urutan pilihan. Saat lengkap, hasil dibatasi pada rentang wajar **`5%–92%`** (mengembalikan `0` bila belum lengkap).
-  - **Indikator Tren Rapor Jurusan** (Sem. 5 vs Sem. 1: *Naik / Stabil / Turun*) bersifat informasional dan tidak mengubah bobot `70/30`.
+  - **Indikator Tren Rapor Jurusan** (Sem. 5 vs Sem. 1: *Naik / Stabil / Turun*) menjadi `betaPerforma`.
   - **Peringatan Strategis Urutan Pilihan** ditampilkan bila `ITK` Target 2 lebih ketat daripada Target 1.
-  - Seluruh hasil diberi label **estimasi pemetaan internal TIM PTN** — bukan rumus resmi SNPMB/PTN maupun jaminan kelulusan.
+  - Seluruh hasil diberi label **estimasi pemetaan internal TIM-PTN** — bukan rumus resmi Genza Education, SNPMB, maupun PTN, serta bukan jaminan kelulusan.
 
 ### 3.2 Modul `/snbt`
 - **Skor Proyeksi (Weighted Moving Average):**

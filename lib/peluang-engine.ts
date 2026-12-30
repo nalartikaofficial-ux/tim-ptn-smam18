@@ -1,7 +1,6 @@
 // Engine pemetaan internal TIM-PTN SMA Muhammadiyah 18 Jakarta
-// Fungsi murni (tanpa efek samping) untuk normalisasi TKA 5 mapel & sigmoid peluang.
-
-export type SkalaTKA = "100" | "800";
+// Fungsi murni (tanpa efek samping) untuk normalisasi TKA 5 mapel (skala 200-800)
+// dan estimasi peluang sigmoid. Bukan rumus resmi Genza Education maupun SNPMB/PTN.
 
 export interface TKAInputItem {
   mapel: string;
@@ -10,19 +9,19 @@ export interface TKAInputItem {
 
 export interface TKARincianItem {
   mapel: string;
-  nilaiAsli: number;
-  skor800: number;
+  nilai: number;
   bobot: 1 | 3;
   cocok: boolean;
 }
 
 export interface TKATerbobotResult {
-  rataBiasaAsli: number;
-  rataBiasa800: number;
-  tkaTerbobot800: number;
+  rataBiasa: number;
+  tkaTerbobot: number;
   jumlahValid: number;
   jumlahCocok: 0 | 1 | 2;
+  selisihVsRapor: number;
   betaLinearitas: number;
+  betaValidasi: number;
   adaBottleneck: boolean;
   betaBottleneck: number;
   betaTKA: number;
@@ -41,8 +40,8 @@ export interface SigmoidPeluangParams {
   max?: number;
 }
 
-// Daftar alias kanonis agar pencocokan nama mapel TKA <-> P1/P2 akurat 100%
-// Matematika Wajib/Umum dipisahkan tegas dari Matematika Tingkat Lanjut.
+// Daftar alias kanonis agar pencocokan nama mapel TKA <-> P1/P2 akurat.
+// Matematika Umum/Wajib dipisahkan tegas dari Matematika Tingkat Lanjut.
 const MAPEL_ALIAS_MAP: Record<string, string> = {
   // Matematika Umum / Wajib
   matematika: "matematika_umum",
@@ -111,43 +110,42 @@ export function canonicalizeMapel(name: string): string {
   return MAPEL_ALIAS_MAP[cleaned] || cleaned;
 }
 
-export function normalisasiSkorTKA(nilai: number, skala: SkalaTKA): number {
+export function clampSkalaTKA800(nilai: number): number {
   const num = Number(nilai);
   if (!Number.isFinite(num) || num <= 0) return 0;
-  if (skala === "100") {
-    return Math.min(
-      800,
-      Math.max(200, Math.round(200 + (Math.min(100, num) / 100) * 600))
-    );
-  }
   return Math.min(800, Math.max(200, Math.round(num)));
 }
 
 export function hitungTKATerbobot(params: {
   items: TKAInputItem[];
-  skala: SkalaTKA;
+  modalRaporSNBP: number;
   targetP1: string;
   targetP2: string;
 }): TKATerbobotResult {
-  const { items, skala, targetP1, targetP2 } = params;
+  const { items, modalRaporSNBP, targetP1, targetP2 } = params;
   const keyP1 = canonicalizeMapel(targetP1);
   const keyP2 = canonicalizeMapel(targetP2);
+  const validModalRapor =
+    Number.isFinite(modalRaporSNBP) && modalRaporSNBP > 0
+      ? Math.round(modalRaporSNBP)
+      : 0;
 
   const validItems = items
     .map((it) => ({
       mapel: String(it.mapel || "").trim(),
-      nilai: Number(it.nilai),
+      nilai: clampSkalaTKA800(it.nilai),
     }))
-    .filter((it) => it.mapel.length > 0 && Number.isFinite(it.nilai) && it.nilai > 0);
+    .filter((it) => it.mapel.length > 0 && it.nilai > 0);
 
   if (validItems.length === 0) {
     return {
-      rataBiasaAsli: 0,
-      rataBiasa800: 0,
-      tkaTerbobot800: 0,
+      rataBiasa: 0,
+      tkaTerbobot: 0,
       jumlahValid: 0,
       jumlahCocok: 0,
+      selisihVsRapor: 0,
       betaLinearitas: 0,
+      betaValidasi: 0,
       adaBottleneck: false,
       betaBottleneck: 0,
       betaTKA: 0,
@@ -155,18 +153,16 @@ export function hitungTKATerbobot(params: {
     };
   }
 
-  let sumAsli = 0;
-  let sum800 = 0;
+  let sumPlain = 0;
   let sumWeighted = 0;
   let sumWeight = 0;
   let p1Matched = false;
   let p2Matched = false;
   let adaBottleneck = false;
-  const matchedScores800: number[] = [];
+  const matchedScores: number[] = [];
 
   const rincian: TKARincianItem[] = validItems.map((it) => {
     const key = canonicalizeMapel(it.mapel);
-    const skor800 = normalisasiSkorTKA(it.nilai, skala);
     const matchP1 = Boolean(keyP1) && key === keyP1;
     const matchP2 = Boolean(keyP2) && key === keyP2;
     const cocok = matchP1 || matchP2;
@@ -174,51 +170,61 @@ export function hitungTKATerbobot(params: {
 
     if (matchP1) p1Matched = true;
     if (matchP2) p2Matched = true;
-    if (cocok) matchedScores800.push(skor800);
-    if (skor800 < 500) adaBottleneck = true;
+    if (cocok) matchedScores.push(it.nilai);
+    if (it.nilai < 500) adaBottleneck = true;
 
-    sumAsli += it.nilai;
-    sum800 += skor800;
-    sumWeighted += bobot * skor800;
+    sumPlain += it.nilai;
+    sumWeighted += bobot * it.nilai;
     sumWeight += bobot;
 
     return {
       mapel: it.mapel,
-      nilaiAsli: it.nilai,
-      skor800,
+      nilai: it.nilai,
       bobot,
       cocok,
     };
   });
 
-  // Hitung unik dari target P1/P2 yang terwakili
+  // Hitung unik target P1/P2 yang terwakili
   const uniqueTargets = new Set<string>();
   if (p1Matched && keyP1) uniqueTargets.add(keyP1);
   if (p2Matched && keyP2) uniqueTargets.add(keyP2);
   const jumlahCocok = Math.min(2, uniqueTargets.size) as 0 | 1 | 2;
 
-  const rataBiasaAsli = Number((sumAsli / validItems.length).toFixed(2));
-  const rataBiasa800 = Math.round(sum800 / validItems.length);
-  const tkaTerbobot800 =
-    sumWeight > 0 ? Math.round(sumWeighted / sumWeight) : 0;
+  const rataBiasa = Math.round(sumPlain / validItems.length);
+  const tkaTerbobot = sumWeight > 0 ? Math.round(sumWeighted / sumWeight) : 0;
+  const selisihVsRapor =
+    validModalRapor > 0 ? tkaTerbobot - validModalRapor : 0;
 
   let betaLinearitas = 0;
-  if (jumlahCocok === 2 && matchedScores800.every((s) => s >= 650)) {
+  if (jumlahCocok === 2 && matchedScores.every((s) => s >= 650)) {
     betaLinearitas = 4;
   } else if (jumlahCocok === 0 && validItems.length >= 4) {
     betaLinearitas = -4;
   }
 
+  let betaValidasi = 0;
+  if (validModalRapor > 0) {
+    if (selisihVsRapor >= -20) betaValidasi = 6;
+    else if (selisihVsRapor >= -60) betaValidasi = 0;
+    else if (selisihVsRapor >= -100) betaValidasi = -6;
+    else betaValidasi = -12;
+  }
+
   const betaBottleneck = adaBottleneck ? -6 : 0;
-  const betaTKA = Math.max(-10, Math.min(4, betaLinearitas + betaBottleneck));
+  const betaTKA = Math.max(
+    -18,
+    Math.min(10, betaLinearitas + betaValidasi + betaBottleneck)
+  );
 
   return {
-    rataBiasaAsli,
-    rataBiasa800,
-    tkaTerbobot800,
+    rataBiasa,
+    tkaTerbobot,
     jumlahValid: validItems.length,
     jumlahCocok,
+    selisihVsRapor,
     betaLinearitas,
+    betaValidasi,
     adaBottleneck,
     betaBottleneck,
     betaTKA,
@@ -243,15 +249,6 @@ export function getFaktorITKFromKlaster(klaster: string): number {
     default:
       return 0;
   }
-}
-
-export function getBetaRankingParalel(ranking: number | "" | null | undefined): number {
-  const r = Number(ranking);
-  if (!Number.isFinite(r) || r <= 0) return 0;
-  if (r <= 5) return 3;
-  if (r <= 15) return 2;
-  if (r <= 30) return 1;
-  return 0;
 }
 
 export function hitungPeluangSigmoid(params: SigmoidPeluangParams): number {

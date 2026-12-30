@@ -358,14 +358,15 @@ export default function PanduanMetodologiPage() {
                       SNBP
                     </td>
                     <td className="px-2 py-[5px] border-r border-[#333333] align-top tabular-nums">
-                      70% dua mapel pendukung (200-800) ditambah 30% TKA
-                      berbobot dari 5 mapel (3 wajib + 2 pilihan; bobot 3x jika
-                      linear P1/P2). Indeks Eligible dipisah.
+                      Modal Rapor SNBP 50/50: 50% rerata semua mapel + 50% dua
+                      mapel pendukung (200-800). Status eligible ditetapkan
+                      langsung oleh data kurikulum sekolah.
                     </td>
                     <td className="px-2 py-[5px] border-r border-[#333333] align-top tabular-nums">
-                      Ambang acuan (default 680) + koreksi keketatan ITK.
-                      Keselarasan TKA memberi +4 (2/2 linear &ge;650), -4 (0/2
-                      linear), dan -6 bila ada skor &lt;500 (&lt;50 skala 100).
+                      Ambang acuan + koreksi ITK. 5 nilai TKA (200-800, bobot 3x
+                      jika linear P1/P2) menjadi validator: linearitas (+4/-4),
+                      validasi vs rapor (+6/0/-6/-12), dan bottleneck (&lt;500:
+                      -6).
                     </td>
                     <td className="px-2 py-[5px] align-top tabular-nums">
                       <strong>5% sampai 92%</strong>. Kenaikan per poin terasa

@@ -7,10 +7,8 @@ import ModuleHeader from "@/components/ModuleHeader";
 import {
   hitungTKATerbobot,
   hitungPeluangSigmoid,
-  normalisasiSkorTKA,
+  clampSkalaTKA800,
   getFaktorITKFromKlaster,
-  getBetaRankingParalel,
-  type SkalaTKA,
 } from "@/lib/peluang-engine";
 import {
   Search,
@@ -52,8 +50,14 @@ interface TargetAnalysis {
   mapelPendukungIRT: number;
   kontribusiPendukung: number;
   kontribusiTKA: number;
+  raporSemuaMapel800: number;
+  modalRaporSNBP: number;
   tkaTerbobot: number;
   jumlahCocokTKA: 0 | 1 | 2;
+  selisihTKAVsRapor: number;
+  betaLinearitas: number;
+  betaValidasi: number;
+  betaBottleneck: number;
   betaTKA: number;
   adaBottleneckTKA: boolean;
   tkaSource: "5mapel" | "legacy" | "none";
@@ -217,9 +221,11 @@ export default function ModulSNBPPage() {
   const [namaSiswa, setNamaSiswa] = useState("");
   const [kelasSiswa, setKelasSiswa] = useState("");
   const [rankingParalel, setRankingParalel] = useState<number | "">("");
+  const [statusEligible, setStatusEligible] = useState<
+    "Eligible" | "Tidak Eligible"
+  >("Eligible");
   const [rumpun, setRumpun] = useState<"IPA" | "IPS">("IPA");
-  const [skorTKA, setSkorTKA] = useState<number | "">(""); // Fallback legacy
-  const [tkaSkala, setTkaSkala] = useState<SkalaTKA>("100");
+  const [skorTKA, setSkorTKA] = useState<number | "">(""); // Fallback legacy 200-800
   const [tkaWajib, setTkaWajib] = useState<Record<string, number | "">>({
     "Bahasa Indonesia": "",
     Matematika: "",
@@ -366,16 +372,16 @@ export default function ModulSNBPPage() {
       ];
     });
     setRaporData(dummy);
-    setTkaSkala("100");
+    setStatusEligible("Eligible");
     if (hasBio && hasKim) {
       setTkaWajib({
-        "Bahasa Indonesia": 84,
-        Matematika: 88,
-        "Bahasa Inggris": 86,
+        "Bahasa Indonesia": 660,
+        Matematika: 700,
+        "Bahasa Inggris": 640,
       });
       setTkaPilihan([
-        { mapel: "Biologi", nilai: 91 },
-        { mapel: "Kimia", nilai: 89 },
+        { mapel: "Biologi", nilai: 755 },
+        { mapel: "Kimia", nilai: 745 },
       ]);
     } else {
       const p1Opt =
@@ -385,13 +391,13 @@ export default function ModulSNBPPage() {
         activeMapelList.find((m) => m.id === "sosiologi")?.name ||
         TKA_PILIHAN_OPTIONS[1];
       setTkaWajib({
-        "Bahasa Indonesia": 85,
-        Matematika: 82,
-        "Bahasa Inggris": 87,
+        "Bahasa Indonesia": 680,
+        Matematika: 675,
+        "Bahasa Inggris": 690,
       });
       setTkaPilihan([
-        { mapel: p1Opt, nilai: 90 },
-        { mapel: p2Opt, nilai: 88 },
+        { mapel: p1Opt, nilai: 750 },
+        { mapel: p2Opt, nilai: 735 },
       ]);
     }
     setSkorTKA("");
@@ -403,7 +409,7 @@ export default function ModulSNBPPage() {
   const handleResetRapor = () => {
     setRaporData({});
     setSkorTKA("");
-    setTkaSkala("100");
+    setStatusEligible("Eligible");
     setTkaWajib({
       "Bahasa Indonesia": "",
       Matematika: "",
@@ -495,18 +501,18 @@ export default function ModulSNBPPage() {
     () =>
       hitungTKATerbobot({
         items: tkaItems,
-        skala: tkaSkala,
+        modalRaporSNBP: 0,
         targetP1: "",
         targetP2: "",
       }),
-    [tkaItems, tkaSkala]
+    [tkaItems]
   );
 
-  // Konversi rapor referensi ke IRT (disimpan untuk kompatibilitas laporan lama)
+  // Konversi rata-rata seluruh mapel ke skala 200-800
   const raporIRT =
     grandAvgRapor > 0 ? Math.round(200 + (grandAvgRapor / 100) * 600) : 0;
 
-  // 7. ENGINE PELUANG SNBP PER TARGET: 70% 2 MAPEL PENDUKUNG (IRT) + 30% TKA TERBOBOT
+  // 7. ENGINE PELUANG SNBP PER TARGET: MODAL RAPOR 50/50 + VALIDATOR 5 NILAI TKA (200-800)
   const analyzeTarget = (
     target: ProdiItem | null,
     selectedIds: [string, string],
@@ -534,6 +540,13 @@ export default function ModulSNBPPage() {
         ? Math.round(200 + (avgPendukungRaw / 100) * 600)
         : 0;
 
+    // Modal Rapor SNBP 50/50: 50% semua mapel + 50% 2 mapel pendukung (200-800)
+    const raporSemuaMapel800 = raporIRT;
+    const modalRaporSNBP =
+      raporSemuaMapel800 > 0 && mapelPendukungIRT > 0
+        ? Math.round(0.5 * raporSemuaMapel800 + 0.5 * mapelPendukungIRT)
+        : 0;
+
     // Peta persaingan prodi
     const dayaTampung =
       target && Number.isFinite(target.dayaTampung) ? target.dayaTampung : 0;
@@ -548,27 +561,37 @@ export default function ModulSNBPPage() {
     const klaster = getKlasterKeketatan(target, itk);
     const ambangEst = calcAmbangEst(target);
 
-    // Hitung TKA terbobot 5 mapel terhadap P1 & P2 target (fallback ke legacy skorTKA)
+    // Hitung Validator TKA 5 mapel skala 200-800 terhadap modalRaporSNBP & P1/P2
     const tkaCalc = hitungTKATerbobot({
       items: tkaItems,
-      skala: tkaSkala,
+      modalRaporSNBP,
       targetP1: p1Name,
       targetP2: p2Name,
     });
     let tkaTerbobot = 0;
     let jumlahCocokTKA: 0 | 1 | 2 = 0;
+    let selisihTKAVsRapor = 0;
+    let betaLinearitas = 0;
+    let betaValidasi = 0;
+    let betaBottleneck = 0;
     let betaTKA = 0;
     let adaBottleneckTKA = false;
     let tkaSource: "5mapel" | "legacy" | "none" = "none";
 
     if (tkaCalc.jumlahValid > 0) {
-      tkaTerbobot = tkaCalc.tkaTerbobot800;
+      tkaTerbobot = tkaCalc.tkaTerbobot;
       jumlahCocokTKA = tkaCalc.jumlahCocok;
+      selisihTKAVsRapor = tkaCalc.selisihVsRapor;
+      betaLinearitas = tkaCalc.betaLinearitas;
+      betaValidasi = tkaCalc.betaValidasi;
+      betaBottleneck = tkaCalc.betaBottleneck;
       betaTKA = tkaCalc.betaTKA;
       adaBottleneckTKA = tkaCalc.adaBottleneck;
       tkaSource = "5mapel";
     } else if (numericTKALegacy > 0) {
-      tkaTerbobot = normalisasiSkorTKA(numericTKALegacy, "800");
+      // Fallback aman ke tkaScore lama (200-800) tanpa penalti 0/2 tidak linear
+      tkaTerbobot = clampSkalaTKA800(numericTKALegacy);
+      selisihTKAVsRapor = modalRaporSNBP > 0 ? tkaTerbobot - modalRaporSNBP : 0;
       tkaSource = "legacy";
     }
 
@@ -599,19 +622,14 @@ export default function ModulSNBPPage() {
       else trenLabel = "Stabil";
     }
 
-    // Kelengkapan wajib untuk kalkulasi 70/30
-    const isLengkap =
-      Boolean(target) && mapelPendukungIRT > 0 && tkaTerbobot > 0;
+    // Kelengkapan wajib untuk kalkulasi 50/50
+    const isLengkap = Boolean(target) && modalRaporSNBP > 0;
     const kontribusiPendukung = isLengkap
-      ? Number((0.7 * mapelPendukungIRT).toFixed(1))
+      ? Number((0.5 * mapelPendukungIRT).toFixed(1))
       : 0;
-    const kontribusiTKA = isLengkap
-      ? Number((0.3 * tkaTerbobot).toFixed(1))
-      : 0;
-    const modalSNBP = isLengkap
-      ? Math.round(0.7 * mapelPendukungIRT + 0.3 * tkaTerbobot)
-      : 0;
-    const gap = isLengkap && ambangEst > 0 ? modalSNBP - ambangEst : null;
+    const kontribusiTKA = tkaTerbobot > 0 ? tkaTerbobot : 0;
+    const modalSNBP = isLengkap ? modalRaporSNBP : 0;
+    const gap = isLengkap && ambangEst > 0 ? modalRaporSNBP - ambangEst : null;
     const peluang =
       isLengkap && gap !== null
         ? hitungPeluangSigmoid({
@@ -620,7 +638,7 @@ export default function ModulSNBPPage() {
               trenDelta !== null
                 ? Math.max(-10, Math.min(10, Math.round(trenDelta)))
                 : 0,
-            betaBonus: getBetaRankingParalel(rankingParalel),
+            betaBonus: 0, // Status eligible & ranking kuota berasal dari kurikulum
             betaTKA,
             faktorITK: getFaktorITKFromKlaster(klaster),
             betaUrutan: isPilihan2 ? -10 : 0,
@@ -641,8 +659,14 @@ export default function ModulSNBPPage() {
       mapelPendukungIRT,
       kontribusiPendukung,
       kontribusiTKA,
+      raporSemuaMapel800,
+      modalRaporSNBP,
       tkaTerbobot,
       jumlahCocokTKA,
+      selisihTKAVsRapor,
+      betaLinearitas,
+      betaValidasi,
+      betaBottleneck,
       betaTKA,
       adaBottleneckTKA,
       tkaSource,
@@ -670,9 +694,8 @@ export default function ModulSNBPPage() {
       raporData,
       activeMapelList,
       tkaItems,
-      tkaSkala,
       numericTKALegacy,
-      rankingParalel,
+      raporIRT,
     ]
   );
 
@@ -685,9 +708,8 @@ export default function ModulSNBPPage() {
       raporData,
       activeMapelList,
       tkaItems,
-      tkaSkala,
       numericTKALegacy,
-      rankingParalel,
+      raporIRT,
     ]
   );
 
@@ -709,6 +731,7 @@ export default function ModulSNBPPage() {
           ? rankingParalel
           : null,
       rumpun,
+      statusEligible,
       tanggal: new Date().toLocaleDateString("id-ID", {
         day: "numeric",
         month: "long",
@@ -719,16 +742,18 @@ export default function ModulSNBPPage() {
       // Field existing dipertahankan untuk kompatibilitas mundur
       grandAvgRapor: Number(grandAvgRapor.toFixed(1)),
       indeksEligible: Number(grandAvgRapor.toFixed(1)),
+      raporSemuaMapel800: raporIRT,
+      modalRaporSNBP: analisisT1.modalRaporSNBP,
       indeksEligiblePerSemester,
       raporIRT,
       skorTKA:
         analisisT1.tkaTerbobot > 0
           ? analisisT1.tkaTerbobot
-          : tkaSummary.rataBiasa800 || numericTKALegacy,
+          : tkaSummary.rataBiasa || numericTKALegacy,
       tkaDetail:
         tkaSummary.jumlahValid > 0
           ? {
-              skala: tkaSkala,
+              skala: "800",
               wajib: TKA_WAJIB_MAPEL.map((mapel) => ({
                 mapel,
                 nilai: typeof tkaWajib[mapel] === "number" ? tkaWajib[mapel] : 0,
@@ -737,14 +762,13 @@ export default function ModulSNBPPage() {
                 mapel: p.mapel,
                 nilai: typeof p.nilai === "number" ? p.nilai : 0,
               })),
-              rataBiasaAsli: tkaSummary.rataBiasaAsli,
-              rataBiasa800: tkaSummary.rataBiasa800,
+              rataBiasa: tkaSummary.rataBiasa,
             }
           : null,
-      modalAkademikSNBP: analisisT1.modalSNBP,
+      modalAkademikSNBP: analisisT1.modalRaporSNBP,
       peluangP1: analisisT1.peluang,
       peluangP2: analisisT2.peluang,
-      // Field baru model 70/30 per target lengkap dengan ambangEst & gap
+      // Field model 50/50 + validator 5 mapel TKA per target
       mapelPendukungT1,
       mapelPendukungT2,
       analisisT1,
@@ -854,7 +878,7 @@ export default function ModulSNBPPage() {
           {/* Dropdown 2 Mapel Pendukung Jurusan (P1 & P2) */}
           <div className="space-y-2">
             <span className="text-[12px] font-medium text-[#334155] block">
-              Dua Mapel Pendukung Jurusan (Bobot 70%)
+              Dua Mapel Pendukung Jurusan (Bobot 50% Rapor SNBP)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
@@ -899,7 +923,7 @@ export default function ModulSNBPPage() {
           </div>
         </div>
 
-        {/* Rincian Peta Persaingan & Komponen 70/30 */}
+        {/* Rincian Peta Persaingan & Modal Rapor SNBP 50/50 + Validator TKA */}
         <div className="bg-white rounded-lg border border-slate-200 p-3 space-y-2.5 text-xs">
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11.5px]">
             <div className="flex justify-between gap-1">
@@ -919,17 +943,19 @@ export default function ModulSNBPPage() {
               </span>
             </div>
             <div className="flex justify-between gap-1">
-              <span className="text-[#334155]">70% Pendukung:</span>
+              <span className="text-[#334155]">50% Semua Mapel:</span>
               <span className="font-semibold text-[#1E4E8C] tabular-nums">
-                {analisis.isLengkap
-                  ? `${analisis.kontribusiPendukung.toFixed(1)} (${analisis.mapelPendukungIRT})`
+                {analisis.raporSemuaMapel800 > 0
+                  ? Math.round(0.5 * analisis.raporSemuaMapel800)
                   : "-"}
               </span>
             </div>
             <div className="flex justify-between gap-1">
-              <span className="text-[#334155]">30% TKA:</span>
+              <span className="text-[#334155]">50% P1/P2 (IRT):</span>
               <span className="font-semibold text-[#1E4E8C] tabular-nums">
-                {analisis.isLengkap ? analisis.kontribusiTKA.toFixed(1) : "-"}
+                {analisis.mapelPendukungIRT > 0
+                  ? Math.round(0.5 * analisis.mapelPendukungIRT)
+                  : "-"}
               </span>
             </div>
             {analisis.tkaSource === "5mapel" && (
@@ -939,7 +965,11 @@ export default function ModulSNBPPage() {
                   <strong className="text-[#0B1F3A]">
                     {analisis.tkaTerbobot}
                   </strong>{" "}
-                  ({analisis.jumlahCocokTKA}/2 linear)
+                  ({analisis.jumlahCocokTKA}/2 linear,{" "}
+                  {analisis.selisihTKAVsRapor >= 0
+                    ? `+${analisis.selisihTKAVsRapor}`
+                    : analisis.selisihTKAVsRapor}{" "}
+                  vs rapor)
                 </span>
                 <span
                   className="font-semibold"
@@ -956,7 +986,6 @@ export default function ModulSNBPPage() {
                   {analisis.betaTKA > 0
                     ? `+${analisis.betaTKA}`
                     : analisis.betaTKA}
-                  {analisis.adaBottleneckTKA ? " (ada nilai rendah)" : ""}
                 </span>
               </div>
             )}
@@ -965,10 +994,10 @@ export default function ModulSNBPPage() {
           <div className="pt-2.5 border-t border-slate-100 grid grid-cols-4 gap-2 text-center">
             <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-lg py-1.5 px-1">
               <span className="text-[#334155] block text-[10px]">
-                Modal 70/30
+                Modal 50/50
               </span>
               <strong className="text-[#0B1F3A] text-[13px] tabular-nums">
-                {analisis.modalSNBP > 0 ? analisis.modalSNBP : "-"}
+                {analisis.modalRaporSNBP > 0 ? analisis.modalRaporSNBP : "-"}
               </strong>
             </div>
             <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-lg py-1.5 px-1">
@@ -1154,7 +1183,7 @@ export default function ModulSNBPPage() {
         activeModule="snbp"
         badge="JALUR 01 · SELEKSI PRESTASI NASIONAL"
         title="Analisis Mapel Pendukung & Rasionalisasi SNBP"
-        subtitle="Pemetaan peluang berbasis 70% dua mapel pendukung jurusan (P1 & P2, skala 200–800) dan 30% skor TKA. Rata-rata seluruh mapel dipisah sebagai Indeks Eligible."
+        subtitle="Pemetaan peluang internal berbasis 50% rata-rata seluruh mapel + 50% dua mapel pendukung jurusan (P1 & P2), divalidasi 5 nilai TKA (skala 200–800) dengan status eligible dari kurikulum."
         onReset={handleResetRapor}
         onLoadSample={handleIsiContohRapor}
       />
@@ -1169,12 +1198,12 @@ export default function ModulSNBPPage() {
               1
             </span>
             <h2 className="text-[15px] font-semibold text-[#0B1F3A]">
-              Identitas Siswa &amp; Kelompok Belajar
+              Identitas Siswa &amp; Status Eligible (Kurikulum)
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
                 Nama Lengkap Siswa
               </label>
@@ -1202,12 +1231,12 @@ export default function ModulSNBPPage() {
 
             <div className="md:col-span-2">
               <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
-                Ranking Paralel
+                Peringkat Kuota (Arsip)
               </label>
               <input
                 type="number"
                 min={1}
-                placeholder="Contoh: 1"
+                placeholder="Opsional"
                 value={rankingParalel}
                 onChange={(e) => {
                   const raw = e.target.value;
@@ -1220,11 +1249,11 @@ export default function ModulSNBPPage() {
                     );
                   }
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#1E4E8C] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0B1F3A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
                 Kelompok Rumpun
               </label>
@@ -1235,11 +1264,50 @@ export default function ModulSNBPPage() {
                 }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0B1F3A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               >
-                <option value="IPA">IPA (Ilmu Pengetahuan Alam)</option>
-                <option value="IPS">IPS (Ilmu Pengetahuan Sosial)</option>
+                <option value="IPA">IPA</option>
+                <option value="IPS">IPS</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                Status Eligible
+              </label>
+              <select
+                value={statusEligible}
+                onChange={(e) =>
+                  setStatusEligible(
+                    e.target.value as "Eligible" | "Tidak Eligible"
+                  )
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                style={{
+                  color:
+                    statusEligible === "Tidak Eligible" ? "#842029" : "#0F5132",
+                }}
+              >
+                <option value="Eligible">Eligible</option>
+                <option value="Tidak Eligible">Tidak Eligible</option>
               </select>
             </div>
           </div>
+
+          {statusEligible === "Tidak Eligible" && (
+            <div
+              className="mt-4 p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 text-[12.5px] text-[#1E293B] flex items-start gap-2.5"
+              style={{ borderLeft: "3px solid #842029" }}
+            >
+              <AlertTriangle className="w-4 h-4 text-[#842029] shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-[#842029]">
+                  Belum Masuk Kuota SNBP Kurikulum:
+                </strong>{" "}
+                Pemetaan di bawah tetap dapat digunakan sebagai simulasi
+                evaluasi. Siswa disarankan memfokuskan persiapan pada modul SNBT
+                atau Mandiri &amp; Kedinasan.
+              </span>
+            </div>
+          )}
         </section>
 
         {/* KARTU 2: TARGET PRODI & 2 MAPEL PENDUKUNG (2 KOLOM SEJAJAR) */}
@@ -1250,7 +1318,7 @@ export default function ModulSNBPPage() {
                 2
               </span>
               <h2 className="text-[15px] font-semibold text-[#0B1F3A]">
-                Target Prodi &amp; 2 Mapel Pendukung (70/30)
+                Target Prodi &amp; Modal Rapor SNBP (50/50)
               </h2>
             </div>
             <span className="text-xs text-[#334155]">
@@ -1414,7 +1482,7 @@ export default function ModulSNBPPage() {
           </div>
 
           <div className="space-y-4 pt-1">
-            {/* Panel Nilai 5 Mapel TKA (3 Wajib + 2 Pilihan) */}
+            {/* Panel Nilai 5 Mapel TKA (Langsung Skala 200-800, Tanpa Toggle 0-100) */}
             <div className="relative overflow-hidden p-4 rounded-xl bg-[#F8FAFC] border border-[#C2CEDD] space-y-3.5 pl-5">
               <span
                 aria-hidden="true"
@@ -1428,38 +1496,15 @@ export default function ModulSNBPPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[13.5px] font-bold text-[#0B1F3A]">
-                    Nilai 5 Mata Pelajaran TKA
+                    Nilai 5 Mata Pelajaran TKA (Skala 200–800)
                   </span>
                   <span className="px-2 py-0.5 rounded bg-[#EEF4FA] border border-[#CBD5E1] text-[#0F294A] text-[11px] font-semibold">
-                    Bobot 30%
+                    Validator &beta;_TKA
                   </span>
                 </div>
-
-                {/* Toggle Skala */}
-                <div className="inline-flex items-center bg-white border border-[#C2CEDD] p-0.5 rounded-lg shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setTkaSkala("100")}
-                    className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors cursor-pointer tabular-nums ${
-                      tkaSkala === "100"
-                        ? "bg-[#0F294A] text-white"
-                        : "text-[#334155] hover:text-[#0F294A]"
-                    }`}
-                  >
-                    Skala 0–100
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTkaSkala("800")}
-                    className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors cursor-pointer tabular-nums ${
-                      tkaSkala === "800"
-                        ? "bg-[#0F294A] text-white"
-                        : "text-[#334155] hover:text-[#0F294A]"
-                    }`}
-                  >
-                    Skala 200–800
-                  </button>
-                </div>
+                <span className="text-[11.5px] font-medium text-[#334155]">
+                  Input skor resmi skala 200–800
+                </span>
               </div>
 
               {/* 3 Mapel Wajib */}
@@ -1475,20 +1520,22 @@ export default function ModulSNBPPage() {
                       </label>
                       <input
                         type="number"
-                        min={0}
-                        max={tkaSkala === "100" ? 100 : 800}
-                        step={tkaSkala === "100" ? "0.01" : "1"}
-                        placeholder={tkaSkala === "100" ? "Contoh: 85" : "Contoh: 680"}
+                        min={200}
+                        max={800}
+                        step={1}
+                        placeholder="200–800"
                         value={tkaWajib[mapel] !== "" ? tkaWajib[mapel] : ""}
                         onChange={(e) => {
                           const raw = e.target.value;
-                          const maxVal = tkaSkala === "100" ? 100 : 800;
                           setTkaWajib((prev) => ({
                             ...prev,
                             [mapel]:
                               raw === ""
                                 ? ""
-                                : clampNumber(parseFloat(raw) || 0, 0, maxVal),
+                                : Math.min(
+                                    800,
+                                    Math.max(0, Math.round(Number(raw) || 0))
+                                  ),
                           }));
                         }}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0B1F3A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
@@ -1501,7 +1548,7 @@ export default function ModulSNBPPage() {
               {/* 2 Mapel Pilihan TKA */}
               <div className="space-y-1.5">
                 <span className="text-[11.5px] font-semibold text-[#334155] block">
-                  2 Mata Pelajaran Pilihan (dipilih seragam dengan P1/P2)
+                  2 Mata Pelajaran Pilihan (seragam dengan opsi P1/P2)
                 </span>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {[0, 1].map((idx) => (
@@ -1542,10 +1589,10 @@ export default function ModulSNBPPage() {
                         </label>
                         <input
                           type="number"
-                          min={0}
-                          max={tkaSkala === "100" ? 100 : 800}
-                          step={tkaSkala === "100" ? "0.01" : "1"}
-                          placeholder="0"
+                          min={200}
+                          max={800}
+                          step={1}
+                          placeholder="200–800"
                           value={
                             tkaPilihan[idx].nilai !== ""
                               ? tkaPilihan[idx].nilai
@@ -1553,7 +1600,6 @@ export default function ModulSNBPPage() {
                           }
                           onChange={(e) => {
                             const raw = e.target.value;
-                            const maxVal = tkaSkala === "100" ? 100 : 800;
                             setTkaPilihan((prev) => {
                               const copy: [
                                 { mapel: string; nilai: number | "" },
@@ -1562,10 +1608,9 @@ export default function ModulSNBPPage() {
                               copy[idx].nilai =
                                 raw === ""
                                   ? ""
-                                  : clampNumber(
-                                      parseFloat(raw) || 0,
-                                      0,
-                                      maxVal
+                                  : Math.min(
+                                      800,
+                                      Math.max(0, Math.round(Number(raw) || 0))
                                     );
                               return copy;
                             });
@@ -1581,17 +1626,13 @@ export default function ModulSNBPPage() {
               {/* Ringkasan Rata-rata Biasa & Penjelasan Bobot 3x */}
               <div className="pt-2.5 border-t border-[#CFD9E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
                 <span className="text-[#0B1F3A] font-semibold tabular-nums">
-                  Rata-rata Biasa:{" "}
-                  {tkaSummary.jumlahValid > 0
-                    ? tkaSkala === "100"
-                      ? `${tkaSummary.rataBiasaAsli} (konversi 200–800: ${tkaSummary.rataBiasa800})`
-                      : `${tkaSummary.rataBiasa800}`
-                    : "-"}
+                  Rata-rata Biasa TKA (200–800):{" "}
+                  {tkaSummary.jumlahValid > 0 ? tkaSummary.rataBiasa : "-"}
                 </span>
                 <span className="text-[11.5px] text-[#334155]">
-                  Bobot tiap mapel menyesuaikan otomatis pada masing-masing
-                  Pilihan 1 dan Pilihan 2 (bobot 3× untuk mapel yang sama dengan
-                  P1/P2 target).
+                  Langsung masukkan skor resmi TKA skala 200–800. Bobot
+                  menyesuaikan otomatis per pilihan prodi (3× untuk mapel yang
+                  sama dengan P1/P2).
                 </span>
               </div>
             </div>
@@ -1620,13 +1661,20 @@ export default function ModulSNBPPage() {
               style={{ borderLeft: "3px solid #1E4E8C" }}
             >
               <span className="text-[12px] font-medium text-[#334155] block">
-                Indeks Eligible (Semua Mapel)
+                Status Eligible (Kurikulum)
               </span>
-              <p className="text-2xl font-bold tabular-nums text-[#0B1F3A] mt-0.5">
-                {grandAvgRapor > 0 ? grandAvgRapor.toFixed(1) : "-"}
+              <p
+                className="text-xl font-bold mt-1 leading-tight"
+                style={{
+                  color:
+                    statusEligible === "Tidak Eligible" ? "#842029" : "#0F5132",
+                }}
+              >
+                {statusEligible}
               </p>
-              <span className="text-[11px] text-[#334155]">
-                Referensi pemeringkatan sekolah
+              <span className="text-[11px] text-[#334155] tabular-nums">
+                Rerata semua mapel:{" "}
+                {grandAvgRapor > 0 ? grandAvgRapor.toFixed(1) : "-"}
               </span>
             </div>
 
@@ -1635,7 +1683,7 @@ export default function ModulSNBPPage() {
               style={{ borderLeft: "3px solid #5B9BD5" }}
             >
               <span className="text-[12px] font-medium text-[#334155] block">
-                Estimasi Peluang Pilihan 1
+                Modal Rapor 50/50 &amp; Peluang P1
               </span>
               <p
                 className="text-2xl font-bold tabular-nums mt-0.5"
@@ -1643,14 +1691,16 @@ export default function ModulSNBPPage() {
                   color:
                     analisisT1.peluang > 0
                       ? getPeluangBadgeStyle(analisisT1.peluang).text
-                      : "#0F172A",
+                      : "#0B1F3A",
                 }}
               >
                 {analisisT1.peluang > 0 ? `${analisisT1.peluang}%` : "-"}
               </p>
               <span className="text-[11px] text-[#334155] tabular-nums">
-                Modal 70/30:{" "}
-                {analisisT1.modalSNBP > 0 ? analisisT1.modalSNBP : "-"}
+                Modal 50/50:{" "}
+                {analisisT1.modalRaporSNBP > 0
+                  ? analisisT1.modalRaporSNBP
+                  : "-"}
               </span>
             </div>
 
@@ -1659,7 +1709,7 @@ export default function ModulSNBPPage() {
               style={{ borderLeft: "3px solid #1E4E8C" }}
             >
               <span className="text-[12px] font-medium text-[#334155] block">
-                Estimasi Peluang Pilihan 2
+                Modal Rapor 50/50 &amp; Peluang P2
               </span>
               <p
                 className="text-2xl font-bold tabular-nums mt-0.5"
@@ -1667,14 +1717,16 @@ export default function ModulSNBPPage() {
                   color:
                     analisisT2.peluang > 0
                       ? getPeluangBadgeStyle(analisisT2.peluang).text
-                      : "#0F172A",
+                      : "#0B1F3A",
                 }}
               >
                 {analisisT2.peluang > 0 ? `${analisisT2.peluang}%` : "-"}
               </p>
               <span className="text-[11px] text-[#334155] tabular-nums">
-                Modal 70/30:{" "}
-                {analisisT2.modalSNBP > 0 ? analisisT2.modalSNBP : "-"}
+                Modal 50/50:{" "}
+                {analisisT2.modalRaporSNBP > 0
+                  ? analisisT2.modalRaporSNBP
+                  : "-"}
               </span>
             </div>
           </div>

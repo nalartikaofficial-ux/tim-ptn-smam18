@@ -135,7 +135,7 @@ export default function HubPortalLandingPage() {
                   Modul SNBP Multirumpun
                 </h2>
                 <p className="text-[13px] text-[#1E293B] mt-2 leading-relaxed">
-                  Simulasi pemetaan peluang internal <strong className="text-[#0B1F3A]">70% dua mapel pendukung jurusan + 30% skor TKA (skala 200–800)</strong>, pemisahan Indeks Eligible semua mapel, serta analisis klaster keketatan prodi.
+                  Simulasi pemetaan peluang internal <strong className="text-[#0B1F3A]">50% rata-rata seluruh mapel + 50% dua mapel pendukung jurusan (P1 &amp; P2)</strong>, divalidasi 5 nilai TKA (skala 200–800) dengan status eligible dari kurikulum.
                 </p>
               </div>
 
@@ -146,7 +146,7 @@ export default function HubPortalLandingPage() {
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" />
-                  <span>Indeks Eligible, Klaster Keketatan &amp; Tren Rapor</span>
+                  <span>Status Eligible Kurikulum, Klaster Keketatan &amp; Validator TKA</span>
                 </div>
               </div>
             </div>
