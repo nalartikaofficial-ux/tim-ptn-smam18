@@ -261,6 +261,36 @@ export default function HubPortalLandingPage() {
             </div>
           </Link>
         </section>
+
+        {/* BANNER PANDUAN METODOLOGI */}
+        <section
+          aria-label="Panduan Ringkas Metodologi Pemetaan"
+          className="mt-6 md:mt-8 bg-white border border-[#CBD5E1] rounded-xl px-6 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] flex flex-col md:flex-row md:items-center justify-between gap-4 text-left"
+          style={{ borderLeft: "4px solid #1E4E8C" }}
+        >
+          <div className="flex items-start md:items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-lg bg-[#EEF4FA] text-[#1E4E8C] flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-[#0F172A] leading-snug">
+                Panduan Ringkas Metodologi Pemetaan
+              </h2>
+              <p className="text-[13px] text-[#475569] mt-0.5 leading-relaxed">
+                Cara membaca modal nilai, keketatan jurusan, dan estimasi
+                peluang dalam bahasa yang mudah dipahami.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/panduan"
+            className="inline-flex items-center justify-center gap-2 bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-[13px] font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Buka Panduan Metodologi</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
       </main>
 
       {/* FOOTER */}
@@ -293,17 +323,9 @@ export default function HubPortalLandingPage() {
               </span>
             </div>
           </div>
-          <div className="flex flex-col items-center sm:items-end gap-1">
-            <Link
-              href="/panduan"
-              className="text-[11px] font-semibold text-[#1E40AF] hover:underline"
-            >
-              Panduan Metodologi
-            </Link>
-            <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
-              &copy; 2026 TIM PTN SMAM 18 Jakarta &bull; School of Champion
-            </p>
-          </div>
+          <p className="font-mono text-[11px] text-slate-500 text-center sm:text-right">
+            &copy; 2026 TIM PTN SMAM 18 Jakarta &bull; School of Champion
+          </p>
         </div>
       </footer>
     </div>

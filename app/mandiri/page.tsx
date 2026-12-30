@@ -2,18 +2,12 @@
 
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import ModuleHeader from "@/components/ModuleHeader";
 import {
-  Award,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
-  BarChart3,
-  Sparkles,
-  Zap,
-  Target,
+  ArrowRight,
+  Info,
 } from "lucide-react";
 
 const clampNumber = (val: number, min: number, max: number) =>
@@ -251,71 +245,38 @@ export default function ModulMandiriPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans pb-16">
-      {/* HEADER NAVIGASI DENGAN LOGO RESMI */}
-      <header className="border-b border-slate-200 bg-white sticky top-0 z-30 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <Link
-              href="/"
-              className="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition flex items-center justify-center shrink-0"
-              title="Kembali ke Portal Hub"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div className="w-10 h-10 p-0.5 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
-              <img
-                src="/logo-tim-ptn.png"
-                alt="Logo TIM PTN SMA Muhammadiyah 18 Jakarta"
-                className="w-full h-full object-contain rounded-full"
-              />
-            </div>
-            <div className="text-left min-w-0">
-              <span className="text-xs sm:text-sm font-black tracking-tight text-[#1E40AF] uppercase block truncate">
-                SMA Muhammadiyah 18 Jakarta
+    <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] font-sans pb-14">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-5 space-y-5">
+        <ModuleHeader
+          activeModule="mandiri"
+          badge="Jalur 03 • Seleksi Mandiri & Kedinasan"
+          title="Evaluasi Mandiri PTN & Sekolah Kedinasan"
+          subtitle="Evaluasi modal akademik, sertifikat prestasi, tahfidz, portofolio, dan simulasi kedinasan untuk jalur mandiri PTN."
+          onReset={handleResetForm}
+          onLoadSample={handleLoadContohData}
+        />
+
+        {/* KARTU 1: IDENTITAS SISWA & MODE SELEKSI */}
+        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                1
               </span>
-              <span className="text-[10px] text-[#1E40AF] font-mono font-bold block truncate">
-                MODUL MANDIRI PTN &amp; SPMB BKN 2027
-              </span>
+              <h2 className="text-[15px] font-semibold text-[#0F172A]">
+                Identitas Siswa &amp; Mode Seleksi
+              </h2>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" />
-            <span className="font-mono text-xs font-bold text-slate-700 hidden sm:inline">
-              Regulasi Mandiri &amp; SPMB BKN
-            </span>
-          </div>
-        </div>
-      </header>
-
-      {/* MAIN CONTAINER */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
-        {/* BANNER UTAMA */}
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left">
-          <div className="space-y-1.5">
-            <span className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-400 text-indigo-950 text-[10px] font-black uppercase tracking-wider">
-              Dual-Mode Evaluation
-            </span>
-            <h1 className="text-xl sm:text-2xl font-black">
-              Modul Mandiri PTN &amp; Sekolah Kedinasan (BKN)
-            </h1>
-            <p className="text-xs text-indigo-100/90">
-              Evaluasi modal akademik, portofolio prestasi, sertifikat tahfidz,
-              dan simulasi passing grade SKD CAT resmi.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            {/* TAB MODE SWITCHER */}
-            <div className="flex items-center bg-white/10 p-1.5 rounded-2xl border border-white/20 shrink-0">
+            {/* Segmented Toggle */}
+            <div className="inline-flex items-center bg-[#F4F7FB] border border-slate-200 p-1 rounded-xl shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab("PTN")}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === "PTN"
-                    ? "bg-white text-indigo-950 shadow-sm"
-                    : "text-white/85 hover:text-white"
+                    ? "bg-[#1E4E8C] text-white font-semibold shadow-2xs"
+                    : "text-[#334155] hover:text-[#1E4E8C] font-medium"
                 }`}
               >
                 Seleksi Mandiri PTN
@@ -323,120 +284,129 @@ export default function ModulMandiriPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("KEDINASAN")}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === "KEDINASAN"
-                    ? "bg-amber-400 text-slate-950 shadow-sm"
-                    : "text-white/85 hover:text-white"
+                    ? "bg-[#1E4E8C] text-white font-semibold shadow-2xs"
+                    : "text-[#334155] hover:text-[#1E4E8C] font-medium"
                 }`}
               >
                 Sekolah Kedinasan (BKN)
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleResetForm}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl text-xs font-bold transition cursor-pointer shrink-0"
-            >
-              Reset
-            </button>
-
-            <button
-              type="button"
-              onClick={handleLoadContohData}
-              className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition shadow-sm cursor-pointer flex items-center gap-1.5 shrink-0"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Contoh Data</span>
-            </button>
           </div>
-        </div>
 
-        {/* CONTAINER FORM */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-7 text-left">
-          {/* Identitas Siswa */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-slate-100">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                Nama Lengkap Siswa (Otomatis Kapital):
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-8">
+              <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                Nama Lengkap Siswa
               </label>
               <input
                 type="text"
-                placeholder="MASUKKAN NAMA LENGKAP SISWA..."
+                placeholder="Nama lengkap (otomatis huruf kapital)"
                 value={namaSiswa}
                 onChange={(e) => setNamaSiswa(e.target.value.toUpperCase())}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-700 outline-none uppercase"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0F172A] uppercase focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                Kelas / Rombel:
+            <div className="md:col-span-4">
+              <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                Kelas / Rombel
               </label>
               <input
                 type="text"
-                placeholder="CONTOH: XII-1"
+                placeholder="Contoh: XII-1"
                 value={kelasSiswa}
                 onChange={(e) => setKelasSiswa(e.target.value.toUpperCase())}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-700 outline-none uppercase font-mono"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0F172A] uppercase tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               />
             </div>
           </div>
+        </section>
 
-          {/* ========================================= */}
-          {/* TAMPILAN 1: MODE SELEKSI MANDIRI PTN */}
-          {/* ========================================= */}
-          {activeTab === "PTN" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Target Pilihan Mandiri */}
-                <div className="space-y-4">
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                    <Target className="w-4 h-4 text-indigo-700" />
-                    <span>Target Kampus Mandiri</span>
-                  </h3>
+        {/* ========================================= */}
+        {/* MODE A: SELEKSI MANDIRI PTN               */}
+        {/* ========================================= */}
+        {activeTab === "PTN" && (
+          <>
+            {/* KARTU 2: TARGET KAMPUS MANDIRI (2 KOLOM SEJAJAR) */}
+            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+              <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
+                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <h2 className="text-[15px] font-semibold text-[#0F172A]">
+                  Target Kampus Mandiri PTN
+                </h2>
+              </div>
 
-                  <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-indigo-950 uppercase mb-1">
-                        Pilihan 1 (Prioritas Mandiri PTN):
-                      </label>
-                      <input
-                        type="text"
-                        value={targetMandiri1}
-                        onChange={(e) => setTargetMandiri1(e.target.value)}
-                        placeholder="Contoh: SIMAK UI - S1 Ilmu Komputer"
-                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-700 outline-none shadow-2xs"
-                      />
-                    </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2"
+                  style={{ borderTopWidth: "3px", borderTopColor: "#1E4E8C" }}
+                >
+                  <label className="block text-[12.5px] font-semibold text-[#0F172A]">
+                    Pilihan 1 (Prioritas Mandiri PTN)
+                  </label>
+                  <input
+                    type="text"
+                    value={targetMandiri1}
+                    onChange={(e) => setTargetMandiri1(e.target.value)}
+                    placeholder="Contoh: SIMAK UI - S1 Ilmu Komputer"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                  />
+                </div>
 
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                        Pilihan 2 (Alternatif Cadangan):
-                      </label>
-                      <input
-                        type="text"
-                        value={targetMandiri2}
-                        onChange={(e) => setTargetMandiri2(e.target.value)}
-                        placeholder="Contoh: UTUL / CBT UGM - S1 Statistika"
-                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-700 outline-none shadow-2xs"
-                      />
-                    </div>
-                  </div>
+                <div
+                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2"
+                  style={{ borderTopWidth: "3px", borderTopColor: "#5B9BD5" }}
+                >
+                  <label className="block text-[12.5px] font-semibold text-[#0F172A]">
+                    Pilihan 2 (Alternatif Cadangan)
+                  </label>
+                  <input
+                    type="text"
+                    value={targetMandiri2}
+                    onChange={(e) => setTargetMandiri2(e.target.value)}
+                    placeholder="Contoh: UTUL / CBT UGM - S1 Statistika"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                  />
+                </div>
+              </div>
+            </section>
 
-                  {/* Modal Akademik Base */}
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            {/* KARTU 3: MODAL AKADEMIK, PRESTASI & PORTOFOLIO */}
+            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+              <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
+                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <h2 className="text-[15px] font-semibold text-[#0F172A]">
+                  Modal Akademik, Prestasi &amp; Portofolio
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {/* Kiri: Modal Akademik */}
+                <div
+                  className="lg:col-span-5 p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-3 flex flex-col justify-between"
+                  style={{ borderLeft: "3px solid #1E4E8C" }}
+                >
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-800 uppercase">
+                      <label className="text-[13px] font-semibold text-[#0F172A]">
                         Modal Nilai Akademik (0–100)
-                      </span>
-                      <span className="text-[10px] font-mono font-bold bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded shrink-0">
+                      </label>
+                      <span className="px-2 py-0.5 rounded bg-[#EEF4FA] text-[#1E4E8C] text-[11px] font-semibold shrink-0">
                         Bobot 70%
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-[12px] text-[#475569] leading-relaxed">
                       Rata-rata rapor semester 1–5 atau konversi persentase skor
-                      try out UTBK.
+                      try out UTBK siswa.
                     </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
                     <input
                       type="number"
                       step="0.1"
@@ -454,415 +424,484 @@ export default function ModulMandiriPage() {
                           );
                         }
                       }}
-                      className="w-32 text-center bg-white border-2 border-indigo-300 rounded-xl py-2 text-sm font-black text-indigo-950 font-mono outline-none focus:border-indigo-700"
+                      className="w-36 text-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] font-bold text-[#1E4E8C] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
                     />
+                    <span className="text-[12px] text-[#475569] tabular-nums">
+                      Kontribusi: {ptnAnalytics.baseScore} poin
+                    </span>
                   </div>
                 </div>
 
-                {/* Portofolio & Jalur Afirmasi Khusus */}
-                <div className="space-y-4">
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                    <Award className="w-4 h-4 text-amber-600" />
-                    <span>Portofolio &amp; Afirmasi Prestasi</span>
-                  </h3>
+                {/* Kanan: Prestasi, Tahfidz, Portofolio */}
+                <div className="lg:col-span-7 space-y-3.5">
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                      Sertifikat Juara Lomba (OSN / FLS2N / O2SN / Riset)
+                    </label>
+                    <select
+                      value={bobotPrestasi}
+                      onChange={(e) => setBobotPrestasi(Number(e.target.value))}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                    >
+                      <option value={0}>
+                        Tidak ada sertifikat juara (0 poin)
+                      </option>
+                      <option value={5}>
+                        Juara 1–3 Tingkat Kota / Kabupaten (+5 poin)
+                      </option>
+                      <option value={10}>
+                        Juara 1–3 Tingkat Provinsi (+10 poin)
+                      </option>
+                      <option value={15}>
+                        Juara 1–3 Tingkat Nasional / Internasional (+15 poin)
+                      </option>
+                    </select>
+                  </div>
 
-                  <div className="space-y-3">
-                    {/* Kejuaraan */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Sertifikat Juara Lomba (OSN / FLS2N / O2SN / Riset):
-                      </label>
-                      <select
-                        value={bobotPrestasi}
-                        onChange={(e) =>
-                          setBobotPrestasi(Number(e.target.value))
-                        }
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-indigo-700 outline-none"
-                      >
-                        <option value={0}>
-                          Tidak Ada Sertifikat Juara (0 Poin)
-                        </option>
-                        <option value={5}>
-                          Juara 1–3 Tingkat Kota / Kabupaten (+5 Poin)
-                        </option>
-                        <option value={10}>
-                          Juara 1–3 Tingkat Provinsi (+10 Poin)
-                        </option>
-                        <option value={15}>
-                          Juara 1–3 Tingkat Nasional / Internasional (+15 Poin)
-                        </option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                      Sertifikat Tahfidz Al-Qur&apos;an (Afirmasi Khusus PTN)
+                    </label>
+                    <select
+                      value={bobotTahfidz}
+                      onChange={(e) => setBobotTahfidz(Number(e.target.value))}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                    >
+                      <option value={0}>
+                        Belum ada sertifikat tahfidz (0 poin)
+                      </option>
+                      <option value={5}>
+                        Hafalan 1 s.d. 2 Juz terverifikasi (+5 poin)
+                      </option>
+                      <option value={10}>
+                        Hafalan 3 s.d. 5 Juz terverifikasi (+10 poin)
+                      </option>
+                      <option value={15}>
+                        Hafalan 10 s.d. 30 Juz terverifikasi (+15 poin)
+                      </option>
+                    </select>
+                  </div>
 
-                    {/* Tahfidz Qur'an */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Sertifikat Tahfidz Al-Qur&apos;an (Afirmasi Khusus
-                        PTN):
-                      </label>
-                      <select
-                        value={bobotTahfidz}
-                        onChange={(e) =>
-                          setBobotTahfidz(Number(e.target.value))
-                        }
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-indigo-700 outline-none"
-                      >
-                        <option value={0}>
-                          Belum Ada Sertifikat Tahfidz (0 Poin)
-                        </option>
-                        <option value={5}>
-                          Hafalan 1 s.d. 2 Juz Terverifikasi (+5 Poin)
-                        </option>
-                        <option value={10}>
-                          Hafalan 3 s.d. 5 Juz Terverifikasi (+10 Poin - Syarat
-                          Min. PTN)
-                        </option>
-                        <option value={15}>
-                          Hafalan &ge; 10 Juz s.d. 30 Juz (+15 Poin - Kuota
-                          Khusus Bebas Tes)
-                        </option>
-                      </select>
-                    </div>
-
-                    {/* Portofolio Seni / Olahraga */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Portofolio Keterampilan Seni / Olahraga (Khusus
-                        FSRD/Penjas):
-                      </label>
-                      <select
-                        value={bobotPortofolio}
-                        onChange={(e) =>
-                          setBobotPortofolio(Number(e.target.value))
-                        }
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-indigo-700 outline-none"
-                      >
-                        <option value={0}>
-                          Bukan Jurusan Seni / Olahraga (0 Poin)
-                        </option>
-                        <option value={10}>
-                          Portofolio Karya Desain / Seni Rupa Standar (+10 Poin)
-                        </option>
-                        <option value={15}>
-                          Portofolio Karya Seni / Musik / Kebugaran Unggul (+15
-                          Poin)
-                        </option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                      Portofolio Seni / Olahraga (Khusus FSRD / Penjas)
+                    </label>
+                    <select
+                      value={bobotPortofolio}
+                      onChange={(e) =>
+                        setBobotPortofolio(Number(e.target.value))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                    >
+                      <option value={0}>
+                        Bukan jurusan seni / olahraga (0 poin)
+                      </option>
+                      <option value={10}>
+                        Portofolio karya desain / seni rupa standar (+10 poin)
+                      </option>
+                      <option value={15}>
+                        Portofolio karya seni / musik / kebugaran unggul (+15
+                        poin)
+                      </option>
+                    </select>
                   </div>
                 </div>
               </div>
+            </section>
+          </>
+        )}
 
-              {/* Dashboard Hasil Mandiri PTN */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-slate-500 uppercase block">
-                    MODAL AKADEMIK (70%)
-                  </span>
-                  <p className="text-2xl font-black text-slate-900 font-mono">
-                    {ptnAnalytics.baseScore} Poin
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase block">
-                    TOTAL BONUS PRESTASI &amp; TAHFIDZ
-                  </span>
-                  <p className="text-2xl font-black text-indigo-900 font-mono">
-                    +{ptnAnalytics.totalBonus} Poin
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-emerald-800 uppercase block">
-                    ESTIMASI PELUANG KELULUSAN
-                  </span>
-                  <p className="text-2xl font-black text-emerald-700 font-mono">
-                    {ptnAnalytics.peluangKelulusan}%{" "}
-                    {ptnAnalytics.peluangKelulusan > 0 ? "(Kompetitif)" : ""}
-                  </p>
-                </div>
+        {/* ========================================= */}
+        {/* MODE B: SEKOLAH KEDINASAN (BKN)           */}
+        {/* ========================================= */}
+        {activeTab === "KEDINASAN" && (
+          <>
+            {/* KARTU 2: INSTANSI KEDINASAN TARGET */}
+            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <h2 className="text-[15px] font-semibold text-[#0F172A]">
+                  Instansi Sekolah Kedinasan Target
+                </h2>
               </div>
-            </div>
-          )}
 
-          {/* ========================================= */}
-          {/* TAMPILAN 2: MODE SEKOLAH KEDINASAN (BKN)  */}
-          {/* ========================================= */}
-          {activeTab === "KEDINASAN" && (
-            <div className="space-y-6">
-              {/* Pilihan Instansi */}
-              <div>
-                <label className="block text-xs font-bold text-slate-800 uppercase mb-1.5">
-                  Pilih Instansi Kedinasan Ikatan Dinas (SPMB DIKDIN BKN):
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {INSTANSI_LIST.map((inst) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {INSTANSI_LIST.map((inst) => {
+                  const isActive = targetInstansi === inst.id;
+                  return (
                     <button
                       type="button"
                       key={inst.id}
                       onClick={() => setTargetInstansi(inst.id)}
-                      className={`p-3.5 rounded-2xl border text-left cursor-pointer transition-all ${
-                        targetInstansi === inst.id
-                          ? "bg-amber-50 border-amber-500 text-amber-950 font-bold ring-2 ring-amber-400/20"
-                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                      className={`p-3.5 rounded-xl border text-left cursor-pointer transition-colors ${
+                        isActive
+                          ? "bg-[#EEF4FA] border-[#1E4E8C] text-[#0F172A] ring-1 ring-[#1E4E8C]/30"
+                          : "bg-white hover:bg-[#F8FAFC] border-slate-200 text-[#334155]"
                       }`}
                     >
-                      <div className="text-xs font-black">{inst.nama}</div>
-                      <div className="text-[11px] text-slate-600 mt-0.5 font-normal">
+                      <div
+                        className={`text-[13px] font-semibold ${
+                          isActive ? "text-[#1E4E8C]" : "text-[#0F172A]"
+                        }`}
+                      >
+                        {inst.nama}
+                      </div>
+                      <div className="text-[11.5px] text-[#475569] mt-0.5">
                         {inst.jurusan}
                       </div>
                     </button>
-                  ))}
-                </div>
-
-                {/* Notifikasi Syarat Tambahan Instansi */}
-                <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start sm:items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-                  <span>
-                    <b>Ketentuan Teknis {activeInstansi.nama}:</b>{" "}
-                    {activeInstansi.syaratTambahan}.
-                  </span>
-                </div>
+                  );
+                })}
               </div>
 
-              {/* Simulator Skor SKD CAT BKN */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                  <div>
-                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-wide">
-                      Simulasi Nilai Try Out SKD CAT BKN (110 Butir Soal)
-                    </h3>
-                    <p className="text-[11px] text-slate-600">
-                      Standar resmi Keputusan MenPAN-RB: Berlaku sistem gugur
-                      mutlak per subtes &amp; total minimal 311.
-                    </p>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-mono text-[10.5px] font-bold">
-                    Total Soal: 110 Butir
+              <div
+                className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[12.5px] text-[#334155] flex items-start gap-2.5"
+                style={{ borderLeft: "3px solid #1E4E8C" }}
+              >
+                <Info className="w-4 h-4 text-[#1E4E8C] shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-[#0F172A]">
+                    Ketentuan Teknis {activeInstansi.nama}:
+                  </strong>{" "}
+                  {activeInstansi.syaratTambahan}.
+                </span>
+              </div>
+            </section>
+
+            {/* KARTU 3: SIMULASI NILAI SKD CAT BKN */}
+            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    3
                   </span>
+                  <h2 className="text-[15px] font-semibold text-[#0F172A]">
+                    Simulasi Nilai Try Out SKD CAT BKN (110 Soal)
+                  </h2>
                 </div>
+                <span className="text-xs font-semibold text-[#1E4E8C] bg-[#EEF4FA] px-3 py-1 rounded-lg tabular-nums">
+                  Total minimal lulus: 311 / 550
+                </span>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* TWK */}
-                  <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-800">
-                        TWK (30 Soal)
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500">
-                        Min: 65 / 150
-                      </span>
-                    </div>
-                    <input
-                      type="number"
-                      min={0}
-                      max={150}
-                      placeholder="0"
-                      value={skorTWK}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === "") {
-                          setSkorTWK("");
-                        } else {
-                          setSkorTWK(clampNumber(Number(raw), 0, 150));
-                        }
-                      }}
-                      className="w-full text-center border border-slate-300 rounded-lg py-1.5 font-mono font-bold text-sm focus:border-indigo-700 outline-none"
-                    />
-                    <div className="flex items-center justify-center gap-1 text-[11px]">
-                      {skorTWK === "" ? (
-                        <span className="text-slate-500 font-medium">
-                          Belum diisi
-                        </span>
-                      ) : skdAnalytics.passTWK ? (
-                        <span className="text-emerald-700 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Lolos Passing
-                        </span>
-                      ) : (
-                        <span className="text-rose-600 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> Gugur Mutlak (&lt;
-                          65)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* TIU */}
-                  <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-800">
-                        TIU (35 Soal)
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500">
-                        Min: 80 / 175
-                      </span>
-                    </div>
-                    <input
-                      type="number"
-                      min={0}
-                      max={175}
-                      placeholder="0"
-                      value={skorTIU}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === "") {
-                          setSkorTIU("");
-                        } else {
-                          setSkorTIU(clampNumber(Number(raw), 0, 175));
-                        }
-                      }}
-                      className="w-full text-center border border-slate-300 rounded-lg py-1.5 font-mono font-bold text-sm focus:border-indigo-700 outline-none"
-                    />
-                    <div className="flex items-center justify-center gap-1 text-[11px]">
-                      {skorTIU === "" ? (
-                        <span className="text-slate-500 font-medium">
-                          Belum diisi
-                        </span>
-                      ) : skdAnalytics.passTIU ? (
-                        <span className="text-emerald-700 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Lolos Passing
-                        </span>
-                      ) : (
-                        <span className="text-rose-600 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> Gugur Mutlak (&lt;
-                          80)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* TKP */}
-                  <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-800">
-                        TKP (45 Soal)
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500">
-                        Min: 166 / 225
-                      </span>
-                    </div>
-                    <input
-                      type="number"
-                      min={0}
-                      max={225}
-                      placeholder="0"
-                      value={skorTKP}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === "") {
-                          setSkorTKP("");
-                        } else {
-                          setSkorTKP(clampNumber(Number(raw), 0, 225));
-                        }
-                      }}
-                      className="w-full text-center border border-slate-300 rounded-lg py-1.5 font-mono font-bold text-sm focus:border-indigo-700 outline-none"
-                    />
-                    <div className="flex items-center justify-center gap-1 text-[11px]">
-                      {skorTKP === "" ? (
-                        <span className="text-slate-500 font-medium">
-                          Belum diisi
-                        </span>
-                      ) : skdAnalytics.passTKP ? (
-                        <span className="text-emerald-700 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Lolos Passing
-                        </span>
-                      ) : (
-                        <span className="text-rose-600 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> Gugur Mutlak (&lt;
-                          166)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Nilai Rapor Pendukung Kedinasan */}
-                <div className="pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-800">
-                      Rata-rata Nilai Rapor Pendukung (Opsional, 0–100)
-                    </label>
-                    <p className="text-[11px] text-slate-600">
-                      Digunakan sebagai data administrasi pendukung seleksi
-                      kedinasan.
-                    </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* TWK */}
+                <div className="p-4 bg-[#F8FAFC] rounded-xl border border-slate-200 space-y-2">
+                  <div className="flex justify-between items-center text-[12.5px]">
+                    <span className="font-semibold text-[#0F172A]">
+                      TWK (30 soal)
+                    </span>
+                    <span className="text-[11px] text-[#475569] tabular-nums">
+                      Min. 65 / 150
+                    </span>
                   </div>
                   <input
                     type="number"
-                    step="0.1"
                     min={0}
-                    max={100}
-                    placeholder="0.0"
-                    value={nilaiRaporKedinasan}
+                    max={150}
+                    placeholder="0"
+                    value={skorTWK}
                     onChange={(e) => {
                       const raw = e.target.value;
                       if (raw === "") {
-                        setNilaiRaporKedinasan("");
+                        setSkorTWK("");
                       } else {
-                        setNilaiRaporKedinasan(
-                          clampNumber(Number(raw), 0, 100)
-                        );
+                        setSkorTWK(clampNumber(Number(raw), 0, 150));
                       }
                     }}
-                    className="w-32 text-center bg-white border border-slate-300 rounded-xl py-1.5 text-sm font-black text-slate-900 font-mono outline-none focus:border-indigo-700 shrink-0"
+                    className="w-full text-center rounded-lg border border-slate-300 bg-white py-2 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
                   />
+                  <div className="flex items-center justify-center gap-1 text-[11.5px]">
+                    {skorTWK === "" ? (
+                      <span className="text-[#475569]">Belum diisi</span>
+                    ) : skdAnalytics.passTWK ? (
+                      <span className="text-[#0F5132] font-semibold inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Memenuhi batas
+                      </span>
+                    ) : (
+                      <span className="text-[#842029] font-semibold inline-flex items-center gap-1">
+                        <XCircle className="w-3.5 h-3.5" /> Kurang (&lt; 65)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* TIU */}
+                <div className="p-4 bg-[#F8FAFC] rounded-xl border border-slate-200 space-y-2">
+                  <div className="flex justify-between items-center text-[12.5px]">
+                    <span className="font-semibold text-[#0F172A]">
+                      TIU (35 soal)
+                    </span>
+                    <span className="text-[11px] text-[#475569] tabular-nums">
+                      Min. 80 / 175
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    max={175}
+                    placeholder="0"
+                    value={skorTIU}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === "") {
+                        setSkorTIU("");
+                      } else {
+                        setSkorTIU(clampNumber(Number(raw), 0, 175));
+                      }
+                    }}
+                    className="w-full text-center rounded-lg border border-slate-300 bg-white py-2 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                  />
+                  <div className="flex items-center justify-center gap-1 text-[11.5px]">
+                    {skorTIU === "" ? (
+                      <span className="text-[#475569]">Belum diisi</span>
+                    ) : skdAnalytics.passTIU ? (
+                      <span className="text-[#0F5132] font-semibold inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Memenuhi batas
+                      </span>
+                    ) : (
+                      <span className="text-[#842029] font-semibold inline-flex items-center gap-1">
+                        <XCircle className="w-3.5 h-3.5" /> Kurang (&lt; 80)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* TKP */}
+                <div className="p-4 bg-[#F8FAFC] rounded-xl border border-slate-200 space-y-2">
+                  <div className="flex justify-between items-center text-[12.5px]">
+                    <span className="font-semibold text-[#0F172A]">
+                      TKP (45 soal)
+                    </span>
+                    <span className="text-[11px] text-[#475569] tabular-nums">
+                      Min. 166 / 225
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    max={225}
+                    placeholder="0"
+                    value={skorTKP}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === "") {
+                        setSkorTKP("");
+                      } else {
+                        setSkorTKP(clampNumber(Number(raw), 0, 225));
+                      }
+                    }}
+                    className="w-full text-center rounded-lg border border-slate-300 bg-white py-2 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                  />
+                  <div className="flex items-center justify-center gap-1 text-[11.5px]">
+                    {skorTKP === "" ? (
+                      <span className="text-[#475569]">Belum diisi</span>
+                    ) : skdAnalytics.passTKP ? (
+                      <span className="text-[#0F5132] font-semibold inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Memenuhi batas
+                      </span>
+                    ) : (
+                      <span className="text-[#842029] font-semibold inline-flex items-center gap-1">
+                        <XCircle className="w-3.5 h-3.5" /> Kurang (&lt; 166)
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Status Evaluasi SKD Kedinasan */}
-              <div
-                className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
-                  skdAnalytics.totalSKD === 0
-                    ? "bg-slate-50 border-slate-200 text-slate-800"
-                    : skdAnalytics.isLulusPassingGrade
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-950"
-                    : "bg-rose-50 border-rose-300 text-rose-950"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono font-bold">
-                  <span className="flex items-center gap-1.5">
-                    {skdAnalytics.totalSKD === 0 ? (
-                      <Sparkles className="w-4 h-4 text-slate-500 shrink-0" />
-                    ) : skdAnalytics.isLulusPassingGrade ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                    ) : (
-                      <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
-                    )}
-                    <span>
-                      STATUS EVALUASI SKD BKN: {skdAnalytics.predikatKompetisi}
-                    </span>
-                  </span>
-                  <span className="text-base font-black">
-                    Total: {skdAnalytics.totalSKD} / 550
-                  </span>
+              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-medium text-[#334155]">
+                    Rata-rata Nilai Rapor Pendukung (Opsional, 0–100)
+                  </label>
+                  <p className="text-[11.5px] text-[#475569]">
+                    Data administrasi pendukung seleksi instansi kedinasan.
+                  </p>
                 </div>
-                <p className="text-[11px] leading-relaxed">
-                  {skdAnalytics.totalSKD === 0
-                    ? "Masukkan nilai Try Out TWK, TIU, dan TKP atau tekan tombol Contoh Data untuk melihat simulasi kelulusan ambang batas."
-                    : skdAnalytics.isLulusPassingGrade
-                    ? "Seluruh subtes dan total skor (>= 311) memenuhi ambang batas passing grade MenPAN-RB. Lanjutkan ke pematangan tes fisik dan psikotes!"
-                    : "Terdapat subtes (< 65 / < 80 / < 166) atau total skor (< 311) yang tidak mencapai passing grade minimum. Berdasarkan regulasi BKN, berkas otomatis diskualifikasi."}
+                <input
+                  type="number"
+                  step="0.1"
+                  min={0}
+                  max={100}
+                  placeholder="0.0"
+                  value={nilaiRaporKedinasan}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === "") {
+                      setNilaiRaporKedinasan("");
+                    } else {
+                      setNilaiRaporKedinasan(
+                        clampNumber(Number(raw), 0, 100)
+                      );
+                    }
+                  }}
+                  className="w-32 text-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] font-bold text-[#0F172A] tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15 shrink-0"
+                />
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* KARTU RINGKASAN & CTA BAWAH TERPADU */}
+        <section className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4 text-left">
+          {activeTab === "PTN" ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #1E4E8C" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Modal Akademik (70%)
+                </span>
+                <p className="text-2xl font-bold tabular-nums text-[#0F172A] mt-0.5">
+                  {ptnAnalytics.baseScore}
                 </p>
+                <span className="text-[11px] text-[#475569]">
+                  Poin dasar dari nilai akademik
+                </span>
+              </div>
+
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #5B9BD5" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Total Bonus Prestasi &amp; Tahfidz
+                </span>
+                <p className="text-2xl font-bold tabular-nums text-[#1E4E8C] mt-0.5">
+                  +{ptnAnalytics.totalBonus}
+                </p>
+                <span className="text-[11px] text-[#475569] tabular-nums">
+                  Skor akhir: {ptnAnalytics.finalScore} poin
+                </span>
+              </div>
+
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #1E4E8C" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Estimasi Peluang Kelulusan
+                </span>
+                <p
+                  className="text-2xl font-bold tabular-nums mt-0.5"
+                  style={{
+                    color:
+                      ptnAnalytics.peluangKelulusan >= 65
+                        ? "#0F5132"
+                        : ptnAnalytics.peluangKelulusan >= 45
+                        ? "#8A4B08"
+                        : ptnAnalytics.peluangKelulusan > 0
+                        ? "#842029"
+                        : "#0F172A",
+                  }}
+                >
+                  {ptnAnalytics.peluangKelulusan > 0
+                    ? `${ptnAnalytics.peluangKelulusan}%`
+                    : "-"}
+                </p>
+                <span className="text-[11px] text-[#475569]">
+                  {ptnAnalytics.peluangKelulusan >= 65
+                    ? "Realistis"
+                    : ptnAnalytics.peluangKelulusan >= 45
+                    ? "Moderat"
+                    : ptnAnalytics.peluangKelulusan > 0
+                    ? "Sangat Ketat"
+                    : "Isi modal akademik terlebih dahulu"}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #1E4E8C" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Total Skor SKD
+                </span>
+                <p className="text-2xl font-bold tabular-nums text-[#0F172A] mt-0.5">
+                  {skdAnalytics.totalSKD} / 550
+                </p>
+                <span className="text-[11px] text-[#475569]">
+                  Batas minimum total 311
+                </span>
+              </div>
+
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #5B9BD5" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Status Ambang Batas
+                </span>
+                <p
+                  className="text-base font-bold mt-1.5 leading-snug"
+                  style={{
+                    color:
+                      skdAnalytics.totalSKD === 0
+                        ? "#0F172A"
+                        : skdAnalytics.isLulusPassingGrade
+                        ? "#0F5132"
+                        : "#842029",
+                  }}
+                >
+                  {skdAnalytics.totalSKD === 0
+                    ? "Belum simulasi"
+                    : skdAnalytics.isLulusPassingGrade
+                    ? "Memenuhi ambang batas"
+                    : "Belum memenuhi batas"}
+                </p>
+                <span className="text-[11px] text-[#475569] block mt-0.5 truncate">
+                  {skdAnalytics.predikatKompetisi}
+                </span>
+              </div>
+
+              <div
+                className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
+                style={{ borderLeft: "3px solid #1E4E8C" }}
+              >
+                <span className="text-[12px] font-medium text-[#475569] block">
+                  Estimasi Peluang Tahap 1
+                </span>
+                <p
+                  className="text-2xl font-bold tabular-nums mt-0.5"
+                  style={{
+                    color:
+                      skdAnalytics.totalSKD === 0
+                        ? "#0F172A"
+                        : skdAnalytics.isLulusPassingGrade
+                        ? "#0F5132"
+                        : "#842029",
+                  }}
+                >
+                  {skdAnalytics.totalSKD > 0
+                    ? `${skdAnalytics.peluangLolosTahap1}%`
+                    : "-"}
+                </p>
+                <span className="text-[11px] text-[#475569]">
+                  {activeInstansi.nama}
+                </span>
               </div>
             </div>
           )}
 
-          {/* Tombol Lanjut ke Lembar Cetak Rapor */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleProceedToReport}
-              className="w-full py-4 bg-[#1E40AF] hover:bg-[#1D4ED8] text-white font-bold rounded-2xl transition text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
-            >
-              <BarChart3 className="w-4 h-4" />
-              <span>
-                Buka Dokumen Rekomendasi Mandiri &amp; Ikatan Dinas Resmi
-              </span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={handleProceedToReport}
+            className="w-full py-3 px-5 bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-[13.5px] font-semibold rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Buka Laporan Pemetaan Mandiri (1 Hal. A4)</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+
+        <p className="text-[11.5px] text-[#475569] text-center">
+          Estimasi pemetaan internal TIM-PTN SMA Muhammadiyah 18 Jakarta, bukan
+          rumus resmi SNPMB/PTN maupun jaminan kelulusan.
+        </p>
       </main>
     </div>
   );
