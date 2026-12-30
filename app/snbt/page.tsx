@@ -268,7 +268,7 @@ export default function ModulSNBTPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F6FA] text-[#0F172A] font-sans pb-12">
+    <div className="min-h-screen bg-[#E7EDF4] text-[#0B1F3A] font-sans pb-12">
       {/* MODAL SEARCH SELEKTOR PRODI */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -279,11 +279,11 @@ export default function ModulSNBTPage() {
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-sm text-[#0F172A] truncate">
+                  <h3 className="font-semibold text-sm text-[#0B1F3A] truncate">
                     Database SNBT &bull; Pilih Target{" "}
                     {activeSlot === 1 ? "Pilihan 1" : "Pilihan 2"}
                   </h3>
-                  <p className="text-[11.5px] text-[#475569] tabular-nums">
+                  <p className="text-[11.5px] text-[#334155] tabular-nums">
                     Menampilkan {filteredProdi.length} program studi terhimpun
                   </p>
                 </div>
@@ -300,13 +300,13 @@ export default function ModulSNBTPage() {
 
             <div className="space-y-2.5">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#334155] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Cari kampus (UNS, UI, ITB, UGM) atau program studi..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-[13px] text-[#0F172A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-[13px] text-[#0B1F3A] focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
                 />
               </div>
 
@@ -341,7 +341,7 @@ export default function ModulSNBTPage() {
                       <span className="px-1.5 py-0.5 rounded bg-[#EEF4FA] text-[#1E4E8C] text-[10px] font-semibold shrink-0">
                         {item.jenjang || "S1"}
                       </span>
-                      <span className="text-[13px] font-semibold text-[#0F172A] group-hover:text-[#1E4E8C] truncate">
+                      <span className="text-[13px] font-semibold text-[#0B1F3A] group-hover:text-[#1E4E8C] truncate">
                         {item.prodi}
                       </span>
                     </div>
@@ -349,7 +349,7 @@ export default function ModulSNBTPage() {
                       Ambang: &ge; {item.passingGrade}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11.5px] text-[#475569] tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11.5px] text-[#334155] tabular-nums">
                     <span>{item.kampus}</span>
                     <span>
                       Daya: {item.dayaTampung} | Keketatan: {item.keketatan}%
@@ -359,7 +359,7 @@ export default function ModulSNBTPage() {
               ))}
 
               {filteredProdi.length === 0 && (
-                <div className="text-center py-12 text-[#475569] text-[13px]">
+                <div className="text-center py-12 text-[#334155] text-[13px]">
                   Program studi tidak ditemukan. Periksa kembali kata kunci
                   pencarian Anda.
                 </div>
@@ -383,12 +383,12 @@ export default function ModulSNBTPage() {
       <main className="max-w-6xl mx-auto px-4 md:px-6 pt-5 space-y-5">
 
         {/* KARTU 1: IDENTITAS SISWA */}
-        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
+        <section className="bg-white border border-[#C2CEDD] rounded-xl p-5 md:p-6 shadow-[0_2px_10px_rgba(15,41,74,0.07)] text-left">
           <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
             <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
               1
             </span>
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">
+            <h2 className="text-[15px] font-semibold text-[#0B1F3A]">
               Identitas Siswa
             </h2>
           </div>
@@ -403,7 +403,7 @@ export default function ModulSNBTPage() {
                 placeholder="Nama lengkap (otomatis huruf kapital)"
                 value={namaSiswa}
                 onChange={(e) => setNamaSiswa(e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0F172A] uppercase focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0B1F3A] uppercase focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               />
             </div>
             <div className="md:col-span-4">
@@ -415,24 +415,24 @@ export default function ModulSNBTPage() {
                 placeholder="Contoh: XII-1"
                 value={kelasSiswa}
                 onChange={(e) => setKelasSiswa(e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0F172A] uppercase tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13.5px] font-semibold text-[#0B1F3A] uppercase tabular-nums focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15"
               />
             </div>
           </div>
         </section>
 
         {/* KARTU 2: TARGET PROGRAM STUDI & PTN */}
-        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
+        <section className="bg-white border border-[#C2CEDD] rounded-xl p-5 md:p-6 shadow-[0_2px_10px_rgba(15,41,74,0.07)] text-left">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 2
               </span>
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">
+              <h2 className="text-[15px] font-semibold text-[#0B1F3A]">
                 Target Program Studi &amp; Perguruan Tinggi Negeri
               </h2>
             </div>
-            <span className="text-xs text-[#475569]">
+            <span className="text-xs text-[#334155]">
               Pilih maksimal dua target program studi dari database
             </span>
           </div>
@@ -444,7 +444,7 @@ export default function ModulSNBTPage() {
               style={{ borderTopWidth: "3px", borderTopColor: "#1E4E8C" }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] font-semibold text-[#0F172A]">
+                <span className="text-[12.5px] font-semibold text-[#0B1F3A]">
                   Pilihan 1 (Prioritas)
                 </span>
                 <button
@@ -467,26 +467,26 @@ export default function ModulSNBTPage() {
                       <span className="px-1.5 py-0.5 rounded bg-[#EEF4FA] text-[#1E4E8C] text-[10px] font-semibold shrink-0">
                         {target1.jenjang || "S1"}
                       </span>
-                      <span className="text-[13px] font-semibold text-[#0F172A] truncate">
+                      <span className="text-[13px] font-semibold text-[#0B1F3A] truncate">
                         {target1.prodi}
                       </span>
                     </div>
-                    <p className="text-[11.5px] text-[#475569]">
+                    <p className="text-[11.5px] text-[#334155]">
                       {target1.kampus}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-[11.5px] tabular-nums">
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Daya Tampung
                       </span>
-                      <strong className="text-[#0F172A]">
+                      <strong className="text-[#0B1F3A]">
                         {target1.dayaTampung} kursi
                       </strong>
                     </div>
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Keketatan
                       </span>
                       <strong className="text-[#842029]">
@@ -494,7 +494,7 @@ export default function ModulSNBTPage() {
                       </strong>
                     </div>
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Ambang Est.
                       </span>
                       <strong className="text-[#1E4E8C]">
@@ -504,7 +504,7 @@ export default function ModulSNBTPage() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#475569]">Estimasi Peluang:</span>
+                    <span className="text-[#334155]">Estimasi Peluang:</span>
                     <span
                       className="font-bold tabular-nums"
                       style={{
@@ -542,7 +542,7 @@ export default function ModulSNBTPage() {
               style={{ borderTopWidth: "3px", borderTopColor: "#5B9BD5" }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] font-semibold text-[#0F172A]">
+                <span className="text-[12.5px] font-semibold text-[#0B1F3A]">
                   Pilihan 2 (Cadangan)
                 </span>
                 <button
@@ -565,26 +565,26 @@ export default function ModulSNBTPage() {
                       <span className="px-1.5 py-0.5 rounded bg-[#EEF4FA] text-[#1E4E8C] text-[10px] font-semibold shrink-0">
                         {target2.jenjang || "S1"}
                       </span>
-                      <span className="text-[13px] font-semibold text-[#0F172A] truncate">
+                      <span className="text-[13px] font-semibold text-[#0B1F3A] truncate">
                         {target2.prodi}
                       </span>
                     </div>
-                    <p className="text-[11.5px] text-[#475569]">
+                    <p className="text-[11.5px] text-[#334155]">
                       {target2.kampus}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-[11.5px] tabular-nums">
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Daya Tampung
                       </span>
-                      <strong className="text-[#0F172A]">
+                      <strong className="text-[#0B1F3A]">
                         {target2.dayaTampung} kursi
                       </strong>
                     </div>
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Keketatan
                       </span>
                       <strong className="text-[#842029]">
@@ -592,7 +592,7 @@ export default function ModulSNBTPage() {
                       </strong>
                     </div>
                     <div className="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                      <span className="text-[#475569] block text-[10px]">
+                      <span className="text-[#334155] block text-[10px]">
                         Ambang Est.
                       </span>
                       <strong className="text-[#1E4E8C]">
@@ -602,7 +602,7 @@ export default function ModulSNBTPage() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#475569]">Estimasi Peluang:</span>
+                    <span className="text-[#334155]">Estimasi Peluang:</span>
                     <span
                       className="font-bold tabular-nums"
                       style={{
@@ -637,13 +637,13 @@ export default function ModulSNBTPage() {
         </section>
 
         {/* KARTU 3: MATRIKS NILAI 7 SUBTES UTBK */}
-        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left space-y-4">
+        <section className="bg-white border border-[#C2CEDD] rounded-xl p-5 md:p-6 shadow-[0_2px_10px_rgba(15,41,74,0.07)] text-left space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 3
               </span>
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">
+              <h2 className="text-[15px] font-semibold text-[#0B1F3A]">
                 Matriks Nilai 7 Subtes UTBK (Skala 0–1000)
               </h2>
             </div>
@@ -659,7 +659,7 @@ export default function ModulSNBTPage() {
           <div className="overflow-x-auto -mx-1 px-1">
             <table className="w-full min-w-[560px] text-left text-[13px] border-collapse">
               <thead>
-                <tr className="border-b-2 border-[#1E4E8C] text-[#0F172A] text-[12px]">
+                <tr className="border-b-2 border-[#1E4E8C] text-[#0B1F3A] text-[12px]">
                   <th className="py-2.5 pr-3 font-semibold">Subtes UTBK</th>
                   <th className="py-2.5 px-2 text-center font-semibold">
                     TO 1 (Awal)
@@ -686,7 +686,7 @@ export default function ModulSNBTPage() {
 
                   return (
                     <tr key={k} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 pr-3 font-medium text-[#0F172A]">
+                      <td className="py-2.5 pr-3 font-medium text-[#0B1F3A]">
                         {SUBTES_LABELS[k] || k}
                       </td>
                       {[0, 1, 2].map((idx) => (
@@ -713,7 +713,7 @@ export default function ModulSNBTPage() {
                             className={`w-22 text-center rounded-lg py-1.5 px-2 text-[13px] font-semibold tabular-nums border focus:outline-none focus:border-[#1E4E8C] focus:ring-2 focus:ring-[#1E4E8C]/15 ${
                               idx === 2
                                 ? "bg-white border-[#5B9BD5] text-[#1E4E8C]"
-                                : "bg-white border-slate-300 text-[#0F172A]"
+                                : "bg-white border-slate-300 text-[#0B1F3A]"
                             }`}
                           />
                         </td>
@@ -734,7 +734,7 @@ export default function ModulSNBTPage() {
                             <span>{isUp ? `+${deltaSub}` : deltaSub}</span>
                           </span>
                         ) : (
-                          <span className="text-[#475569]">-</span>
+                          <span className="text-[#334155]">-</span>
                         )}
                       </td>
                     </tr>
@@ -746,19 +746,19 @@ export default function ModulSNBTPage() {
         </section>
 
         {/* KARTU RINGKASAN & CTA BAWAH TERPADU */}
-        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] space-y-4 text-left">
+        <section className="bg-white border border-[#C2CEDD] rounded-xl p-5 md:p-6 shadow-[0_2px_10px_rgba(15,41,74,0.07)] space-y-4 text-left">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div
               className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
               style={{ borderLeft: "3px solid #1E4E8C" }}
             >
-              <span className="text-[12px] font-medium text-[#475569] block">
+              <span className="text-[12px] font-medium text-[#334155] block">
                 Skor Proyeksi (50:30:20)
               </span>
-              <p className="text-2xl font-bold tabular-nums text-[#0F172A] mt-0.5">
+              <p className="text-2xl font-bold tabular-nums text-[#0B1F3A] mt-0.5">
                 {analytics.weightedScore > 0 ? analytics.weightedScore : "-"}
               </p>
-              <span className="text-[11px] text-[#475569] tabular-nums">
+              <span className="text-[11px] text-[#334155] tabular-nums">
                 50% TO 3 + 30% TO 2 + 20% TO 1
               </span>
             </div>
@@ -767,7 +767,7 @@ export default function ModulSNBTPage() {
               className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
               style={{ borderLeft: "3px solid #5B9BD5" }}
             >
-              <span className="text-[12px] font-medium text-[#475569] block">
+              <span className="text-[12px] font-medium text-[#334155] block">
                 Subtes Tertinggi (TO 3)
               </span>
               <p className="text-2xl font-bold tabular-nums text-[#0F5132] mt-0.5">
@@ -775,7 +775,7 @@ export default function ModulSNBTPage() {
                   ? analytics.strongest.score
                   : "-"}
               </p>
-              <span className="text-[11px] text-[#475569] truncate block">
+              <span className="text-[11px] text-[#334155] truncate block">
                 {analytics.strongest.label}
               </span>
             </div>
@@ -784,7 +784,7 @@ export default function ModulSNBTPage() {
               className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
               style={{ borderLeft: "3px solid #8A4B08" }}
             >
-              <span className="text-[12px] font-medium text-[#475569] block">
+              <span className="text-[12px] font-medium text-[#334155] block">
                 Subtes Penghambat (TO 3)
               </span>
               <p className="text-2xl font-bold tabular-nums text-[#8A4B08] mt-0.5">
@@ -792,7 +792,7 @@ export default function ModulSNBTPage() {
                   ? analytics.bottleneck.score
                   : "-"}
               </p>
-              <span className="text-[11px] text-[#475569] truncate block">
+              <span className="text-[11px] text-[#334155] truncate block">
                 {analytics.bottleneck.label}
               </span>
             </div>
@@ -808,7 +808,7 @@ export default function ModulSNBTPage() {
           </button>
         </section>
 
-        <p className="text-[11.5px] text-[#475569] text-center">
+        <p className="text-[11.5px] text-[#334155] text-center">
           Estimasi pemetaan internal TIM-PTN SMA Muhammadiyah 18 Jakarta, bukan
           rumus resmi SNPMB/PTN maupun jaminan kelulusan.
         </p>

@@ -8,6 +8,7 @@ export type TrackId = "snbp" | "snbt" | "mandiri";
 
 interface SiteNavbarProps {
   activeTrack?: TrackId;
+  showPanduanLink?: boolean;
 }
 
 const TRACKS: {
@@ -44,7 +45,10 @@ const TRACKS: {
   },
 ];
 
-export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
+export default function SiteNavbar({
+  activeTrack,
+  showPanduanLink = true,
+}: SiteNavbarProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -74,7 +78,7 @@ export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#D6DEE8] border-t-[3px] border-t-[#0F294A]">
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#C2CEDD] border-t-[3px] border-t-[#0F294A]">
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-15 flex items-center justify-between gap-4">
         {/* Sisi Kiri: Brand + Breadcrumb Dropdown */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -91,7 +95,7 @@ export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
               <span className="block text-[13.5px] font-bold tracking-tight text-[#0F294A] leading-tight group-hover:text-[#1E4E8C] transition-colors">
                 TIM-PTN
               </span>
-              <span className="hidden sm:block text-[11px] font-medium text-[#475569] leading-tight">
+              <span className="hidden sm:block text-[11px] font-medium text-[#334155] leading-tight">
                 SMA Muhammadiyah 18 Jakarta
               </span>
             </div>
@@ -113,7 +117,7 @@ export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
                   aria-haspopup="menu"
                   aria-expanded={open}
                   aria-label="Ganti jalur seleksi"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#D6DEE8] bg-[#F8FAFC] hover:border-[#1E4E8C] hover:bg-white px-3 py-1.5 text-[13px] font-semibold text-[#0F294A] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#C2CEDD] bg-[#F4F7FB] hover:border-[#1E4E8C] hover:bg-white px-3 py-1.5 text-[13px] font-semibold text-[#0F294A] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <span className="tabular-nums">{currentTrack.shortLabel}</span>
                   <ChevronDown
@@ -126,7 +130,7 @@ export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
                 {open && (
                   <div
                     role="menu"
-                    className="absolute left-0 mt-2 w-72 rounded-xl border border-[#D6DEE8] bg-white p-1.5 shadow-[0_12px_30px_rgba(15,41,74,0.14)] text-left z-50"
+                    className="absolute left-0 mt-2 w-72 rounded-xl border border-[#C2CEDD] bg-white p-1.5 shadow-[0_12px_30px_rgba(15,41,74,0.16)] text-left z-50"
                   >
                     <Link
                       href="/"
@@ -181,16 +185,28 @@ export default function SiteNavbar({ activeTrack }: SiteNavbarProps) {
           )}
         </div>
 
-        {/* Sisi Kanan: Panduan Metodologi */}
-        <Link
-          href="/panduan"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E4E8C]/30 bg-[#EEF4FA] hover:bg-[#0F294A] hover:text-white hover:border-[#0F294A] px-3.5 py-1.5 text-[13px] font-semibold text-[#1E4E8C] transition-colors whitespace-nowrap shrink-0"
-        >
-          <BookOpen className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            Panduan<span className="hidden sm:inline"> Metodologi</span>
-          </span>
-        </Link>
+        {/* Sisi Kanan: Panduan Metodologi (Modul) atau Metadata Tenang (Beranda) */}
+        {showPanduanLink ? (
+          <Link
+            href="/panduan"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F294A]/70 bg-white hover:bg-[#0F294A] hover:text-white hover:border-[#0F294A] px-3.5 py-1.5 text-[13px] font-semibold text-[#0F294A] shadow-[0_1px_2px_rgba(15,41,74,0.08)] transition-colors whitespace-nowrap shrink-0"
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Panduan<span className="hidden sm:inline"> Metodologi</span>
+            </span>
+          </Link>
+        ) : (
+          <div className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rounded-full bg-[#C59B27]"
+            />
+            <span className="text-[12.5px] font-semibold text-[#0F294A] whitespace-nowrap">
+              Portal Seleksi 2027
+            </span>
+          </div>
+        )}
       </div>
     </header>
   );
