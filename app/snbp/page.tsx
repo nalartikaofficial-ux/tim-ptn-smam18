@@ -830,7 +830,7 @@ export default function ModulSNBPPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] font-sans pb-14">
+    <div className="min-h-screen bg-[#F3F6FA] text-[#0F172A] font-sans pb-12">
       {/* MODAL SEARCH DATABASE PRODI */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -938,21 +938,23 @@ export default function ModulSNBPPage() {
         </div>
       )}
 
+      {/* FULL-WIDTH NAVBAR & HERO */}
+      <ModuleHeader
+        activeModule="snbp"
+        badge="JALUR 01 · SELEKSI PRESTASI NASIONAL"
+        title="Analisis Mapel Pendukung & Rasionalisasi SNBP"
+        subtitle="Pemetaan peluang berbasis 70% dua mapel pendukung jurusan (P1 & P2, skala 200–800) dan 30% skor TKA. Rata-rata seluruh mapel dipisah sebagai Indeks Eligible."
+        onReset={handleResetRapor}
+        onLoadSample={handleIsiContohRapor}
+      />
+
       {/* KONTEN UTAMA MODUL SNBP */}
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-5 space-y-5">
-        <ModuleHeader
-          activeModule="snbp"
-          badge="Jalur 01 • Seleksi Prestasi Nasional"
-          title="Analisis Mapel Pendukung & Rasionalisasi SNBP"
-          subtitle="Pemetaan peluang berbasis 70% dua mapel pendukung jurusan (P1 & P2, skala 200–800) dan 30% skor TKA. Rata-rata seluruh mapel dipisah sebagai Indeks Eligible."
-          onReset={handleResetRapor}
-          onLoadSample={handleIsiContohRapor}
-        />
+      <main className="max-w-6xl mx-auto px-4 md:px-6 pt-5 space-y-5">
 
         {/* KARTU 1: IDENTITAS SISWA & KELOMPOK BELAJAR */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
           <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
-            <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
               1
             </span>
             <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -1030,10 +1032,10 @@ export default function ModulSNBPPage() {
         </section>
 
         {/* KARTU 2: TARGET PRODI & 2 MAPEL PENDUKUNG (2 KOLOM SEJAJAR) */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-4">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 2
               </span>
               <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -1083,10 +1085,10 @@ export default function ModulSNBPPage() {
         </section>
 
         {/* KARTU 3: NILAI RAPOR SEMESTER 1-5 & SKOR TKA */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-5">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 3
               </span>
               <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -1263,7 +1265,7 @@ export default function ModulSNBPPage() {
         </section>
 
         {/* KARTU RINGKASAN & CTA BAWAH TERPADU */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4 text-left">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] space-y-4 text-left">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div
               className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"
@@ -1332,7 +1334,7 @@ export default function ModulSNBPPage() {
           <button
             type="button"
             onClick={handleProceedToReport}
-            className="w-full py-3 px-5 bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-[13.5px] font-semibold rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
           >
             <span>Buka Laporan Pemetaan SNBP (2 Hal. A4)</span>
             <ArrowRight className="w-4 h-4" />

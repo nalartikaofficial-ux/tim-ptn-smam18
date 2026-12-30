@@ -245,22 +245,24 @@ export default function ModulMandiriPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] font-sans pb-14">
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-5 space-y-5">
-        <ModuleHeader
-          activeModule="mandiri"
-          badge="Jalur 03 • Seleksi Mandiri & Kedinasan"
-          title="Evaluasi Mandiri PTN & Sekolah Kedinasan"
-          subtitle="Evaluasi modal akademik, sertifikat prestasi, tahfidz, portofolio, dan simulasi kedinasan untuk jalur mandiri PTN."
-          onReset={handleResetForm}
-          onLoadSample={handleLoadContohData}
-        />
+    <div className="min-h-screen bg-[#F3F6FA] text-[#0F172A] font-sans pb-12">
+      {/* FULL-WIDTH NAVBAR & HERO */}
+      <ModuleHeader
+        activeModule="mandiri"
+        badge="JALUR 03 · SELEKSI MANDIRI & KEDINASAN"
+        title="Evaluasi Mandiri PTN & Sekolah Kedinasan"
+        subtitle="Evaluasi modal akademik, sertifikat prestasi, tahfidz, portofolio, dan simulasi kedinasan untuk jalur mandiri PTN."
+        onReset={handleResetForm}
+        onLoadSample={handleLoadContohData}
+      />
+
+      <main className="max-w-6xl mx-auto px-4 md:px-6 pt-5 space-y-5">
 
         {/* KARTU 1: IDENTITAS SISWA & MODE SELEKSI */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 1
               </span>
               <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -329,9 +331,9 @@ export default function ModulMandiriPage() {
         {activeTab === "PTN" && (
           <>
             {/* KARTU 2: TARGET KAMPUS MANDIRI (2 KOLOM SEJAJAR) */}
-            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+            <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
               <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
-                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                   2
                 </span>
                 <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -375,9 +377,9 @@ export default function ModulMandiriPage() {
             </section>
 
             {/* KARTU 3: MODAL AKADEMIK, PRESTASI & PORTOFOLIO */}
-            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left">
+            <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left">
               <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
-                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                   3
                 </span>
                 <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -517,9 +519,9 @@ export default function ModulMandiriPage() {
         {activeTab === "KEDINASAN" && (
           <>
             {/* KARTU 2: INSTANSI KEDINASAN TARGET */}
-            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-4">
+            <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                   2
                 </span>
                 <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -571,10 +573,10 @@ export default function ModulMandiriPage() {
             </section>
 
             {/* KARTU 3: SIMULASI NILAI SKD CAT BKN */}
-            <section className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-left space-y-4">
+            <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] text-left space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-md bg-[#1E4E8C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-md bg-[#0F294A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <h2 className="text-[15px] font-semibold text-[#0F172A]">
@@ -745,7 +747,7 @@ export default function ModulMandiriPage() {
         )}
 
         {/* KARTU RINGKASAN & CTA BAWAH TERPADU */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4 text-left">
+        <section className="bg-white border border-[#D6DEE8] rounded-xl p-5 md:p-6 shadow-[0_1px_3px_rgba(15,41,74,0.04)] space-y-4 text-left">
           {activeTab === "PTN" ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               <div
@@ -891,7 +893,7 @@ export default function ModulMandiriPage() {
           <button
             type="button"
             onClick={handleProceedToReport}
-            className="w-full py-3 px-5 bg-[#1E4E8C] hover:bg-[#163B6B] text-white text-[13.5px] font-semibold rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
           >
             <span>Buka Laporan Pemetaan Mandiri (1 Hal. A4)</span>
             <ArrowRight className="w-4 h-4" />
