@@ -30,6 +30,11 @@ interface TargetAnalysis {
   mapelPendukungIRT?: number;
   kontribusiPendukung?: number;
   kontribusiTKA?: number;
+  tkaTerbobot?: number;
+  jumlahCocokTKA?: number;
+  betaTKA?: number;
+  adaBottleneckTKA?: boolean;
+  tkaSource?: string;
   modalSNBP?: number;
   ambangEst?: number;
   gap?: number | null;
@@ -54,6 +59,11 @@ interface NormalizedTarget {
   mapelPendukungIRT: number;
   kontribusiPendukung: number;
   kontribusiTKA: number;
+  tkaTerbobot: number;
+  jumlahCocokTKA: number;
+  betaTKA: number;
+  adaBottleneckTKA: boolean;
+  tkaSource: string;
   modalSNBP: number;
   ambangEst: number;
   gap: number | null;
@@ -81,6 +91,13 @@ interface SNBPReportData {
   indeksEligiblePerSemester?: number[];
   raporIRT?: number;
   skorTKA?: number;
+  tkaDetail?: {
+    skala?: "100" | "800";
+    wajib?: { mapel: string; nilai: number }[];
+    pilihan?: { mapel: string; nilai: number }[];
+    rataBiasaAsli?: number;
+    rataBiasa800?: number;
+  } | null;
   modalAkademikSNBP?: number;
   peluangP1?: number;
   peluangP2?: number;
@@ -944,6 +961,11 @@ export default function LaporanResmiSNBPPage() {
     const mapelPendukungIRT = safeNumber(analisis?.mapelPendukungIRT);
     const kontribusiPendukung = safeNumber(analisis?.kontribusiPendukung);
     const kontribusiTKA = safeNumber(analisis?.kontribusiTKA);
+    const tkaTerbobot = safeNumber(analisis?.tkaTerbobot ?? skorTKA);
+    const jumlahCocokTKA = safeNumber(analisis?.jumlahCocokTKA);
+    const betaTKA = safeNumber(analisis?.betaTKA);
+    const adaBottleneckTKA = Boolean(analisis?.adaBottleneckTKA);
+    const tkaSource = String(analisis?.tkaSource || (data.tkaDetail ? "5mapel" : "legacy"));
     const modalSNBP = safeNumber(analisis?.modalSNBP);
     const ambangEst =
       analisis && safeNumber(analisis.ambangEst) > 0
@@ -976,6 +998,11 @@ export default function LaporanResmiSNBPPage() {
       mapelPendukungIRT,
       kontribusiPendukung,
       kontribusiTKA,
+      tkaTerbobot,
+      jumlahCocokTKA,
+      betaTKA,
+      adaBottleneckTKA,
+      tkaSource,
       modalSNBP,
       ambangEst,
       gap,
@@ -1566,8 +1593,9 @@ export default function LaporanResmiSNBPPage() {
                 Analisis Peluang Masuk PTN
               </h3>
               <span className="text-[9px] text-[#000000]">
-                Bobot internal: 70% dua mapel pendukung (skala 200-800) dan 30%
-                skor TKA
+                {data.tkaDetail
+                  ? "Bobot internal: 70% dua mapel pendukung dan 30% TKA berbobot (5 mapel: 3 wajib + 2 pilihan)"
+                  : "Bobot internal: 70% dua mapel pendukung (skala 200-800) dan 30% skor TKA"}
               </span>
             </div>
 

@@ -53,13 +53,25 @@ Dokumen ini menjadi **acuan tunggal (single source of truth)** untuk penyelarasa
     0, & \text{lainnya}
     \end{cases}
     $$
-  - **Modal SNBP per Target (70% Mapel Pendukung + 30% TKA):**
+  - **Modal SNBP per Target (70% Mapel Pendukung + 30% TKA Berbobot 5 Mapel):**
     $$
     \text{modalSNBP} = \begin{cases}
-    \text{round}(0.7 \times \text{mapelPendukungIRT} + 0.3 \times \text{skorTKA}), & \text{jika target, pendukung, \& TKA valid} \\
+    \text{round}(0.7 \times \text{mapelPendukungIRT} + 0.3 \times \text{tkaTerbobot}), & \text{jika target, pendukung, \& TKA valid} \\
     0, & \text{lainnya}
     \end{cases}
     $$
+  - **Normalisasi & Pembobotan Dinamis TKA (`lib/peluang-engine.ts` — `hitungTKATerbobot`):**
+    - Menerima hingga 5 nilai TKA (**3 Wajib:** `Bahasa Indonesia`, `Matematika`, `Bahasa Inggris`; **2 Pilihan:** dari daftar mapel `P1`/`P2`) dengan pilihan `skala`: `"100"` (`200 + (nilai/100) × 600`) atau `"800"` (langsung clamp `200–800`).
+    - **Alias pencocokan kanonis** memastikan `Matematika` / `Matematika Umum` / `Matematika Wajib` terpisah tegas dari `Matematika Tingkat Lanjut` / `Matematika Lanjut` / `Matematika TL`, serta menyamakan `B. Indonesia` / `B. Inggris` / `Sejarah TL` / `PKn`.
+    - **Bobot `1` vs `3`:** tiap mapel valid memiliki bobot dasar `w = 1`, dan menjadi **`w = 3`** apabila cocok dengan `P1` atau `P2` target prodi terkait.
+    - **`tkaTerbobot800`:** `Math.round(sum(w × s800) / sum(w))`.
+    - **Koreksi `betaTKA` (clamp `[-10, 4]`):**
+      - `betaLinearitas`: **`+4`** jika `jumlahCocok === 2` dan semua skor mapel cocok `≥ 650` (`≥ 75` skala 100); **`-4`** jika `jumlahCocok === 0` (dengan min. 4 mapel terisi); selain itu `0`.
+      - `betaBottleneck`: **`-6`** jika ada mapel valid `< 500` (`< 50` skala 100); selain itu `0`.
+    - **Backward-compatible:** bila `tkaDetail` belum ada di `localStorage` lama, laporan tetap fallback mulus ke `skorTKA` tunggal lama (`betaTKA = 0`).
+  - **Fungsi Peluang Sigmoid (`hitungPeluangSigmoid`, default `s = 32` untuk SNBP):**
+    - `gapEfektif = Math.round(gapDasar + betaPerforma + betaBonus + betaTKA + faktorITK + betaUrutan)`
+    - `peluang = clamp(Math.round(100 / (1 + Math.exp(-gapEfektif / s))), 5, 92)`.
 - **Peta Persaingan Prodi & Rasionalisasi (Estimasi Internal):**
   - **ITK / Keketatan:** `peminat > 0 ? (dayaTampung / peminat) * 100 : 0`.
   - **Klaster Keketatan:** `A1` (`≤ 3%`), `A2` (`> 3–6%`), `A3` (`> 6–10%`), `B` (`> 10–20%`), `C` (`> 20–35%`), `D` (`> 35%`), atau `"-"` bila data daya tampung/peminat kosong.

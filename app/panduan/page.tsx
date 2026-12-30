@@ -358,15 +358,14 @@ export default function PanduanMetodologiPage() {
                       SNBP
                     </td>
                     <td className="px-2 py-[5px] border-r border-[#333333] align-top tabular-nums">
-                      70% dua mapel pendukung jurusan (skala 200-800) ditambah
-                      30% skor TKA. Indeks Eligible semua mapel dipisahkan
-                      sebagai referensi pemeringkatan sekolah.
+                      70% dua mapel pendukung (200-800) ditambah 30% TKA
+                      berbobot dari 5 mapel (3 wajib + 2 pilihan; bobot 3x jika
+                      linear P1/P2). Indeks Eligible dipisah.
                     </td>
                     <td className="px-2 py-[5px] border-r border-[#333333] align-top tabular-nums">
-                      Ambang acuan (default 680) disesuaikan +15 poin jika kursi
-                      di bawah 3% peminat, atau -15 poin jika di atas 15%.
-                      Pilihan 1 dihitung dari titik 62% (+0,75 per poin gap),
-                      Pilihan 2 lebih hati-hati dari 48% (+0,60 per poin gap).
+                      Ambang acuan (default 680) + koreksi keketatan ITK.
+                      Keselarasan TKA memberi +4 (2/2 linear &ge;650), -4 (0/2
+                      linear), dan -6 bila ada skor &lt;500 (&lt;50 skala 100).
                     </td>
                     <td className="px-2 py-[5px] align-top tabular-nums">
                       <strong>5% sampai 92%</strong>. Kenaikan per poin terasa
