@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
+import ArchiveButton from "@/components/ArchiveButton";
 import {
   CheckCircle2,
   XCircle,
@@ -194,6 +195,103 @@ export default function ModulMandiriPage() {
     setSkorTIU("");
     setSkorTKP("");
     setNilaiRaporKedinasan("");
+  };
+
+  const buildArchivePayload = () => {
+    const nama = namaSiswa.trim().toUpperCase();
+    const kelas = kelasSiswa.trim().toUpperCase();
+    const numAkademik =
+      typeof modalAkademikPTN === "number" && Number.isFinite(modalAkademikPTN)
+        ? clampNumber(modalAkademikPTN, 0, 100)
+        : 0;
+    const numTWK =
+      typeof skorTWK === "number" && Number.isFinite(skorTWK)
+        ? clampNumber(skorTWK, 0, 150)
+        : 0;
+    const numTIU =
+      typeof skorTIU === "number" && Number.isFinite(skorTIU)
+        ? clampNumber(skorTIU, 0, 175)
+        : 0;
+    const numTKP =
+      typeof skorTKP === "number" && Number.isFinite(skorTKP)
+        ? clampNumber(skorTKP, 0, 225)
+        : 0;
+    const numRaporDinas =
+      typeof nilaiRaporKedinasan === "number" &&
+      Number.isFinite(nilaiRaporKedinasan)
+        ? clampNumber(nilaiRaporKedinasan, 0, 100)
+        : 0;
+
+    const statusPTN =
+      ptnAnalytics.peluangKelulusan >= 65
+        ? "Realistis"
+        : ptnAnalytics.peluangKelulusan >= 45
+        ? "Moderat"
+        : ptnAnalytics.peluangKelulusan > 0
+        ? "Sangat Ketat"
+        : "-";
+
+    const ringkasan =
+      activeTab === "PTN"
+        ? {
+            nama,
+            kelas: kelas || "-",
+            mode: "Mandiri PTN",
+            skorAkademik: numAkademik,
+            bonus: `Prestasi +${bobotPrestasi}, Tahfidz +${bobotTahfidz}, Portofolio +${bobotPortofolio} (Total +${ptnAnalytics.totalBonus})`,
+            target1: targetMandiri1.trim() || "-",
+            peluang1: ptnAnalytics.peluangKelulusan,
+            status1: statusPTN,
+            target2: targetMandiri2.trim() || "-",
+            peluang2: 0,
+            status2: targetMandiri2.trim() ? "Cadangan" : "-",
+            catatanBK: "-",
+          }
+        : {
+            nama,
+            kelas: kelas || "-",
+            mode: "Sekolah Kedinasan (BKN)",
+            skorAkademik: skdAnalytics.totalSKD,
+            bonus: `TWK ${numTWK}, TIU ${numTIU}, TKP ${numTKP}${numRaporDinas > 0 ? `, Rapor ${numRaporDinas}` : ""}`,
+            target1: `${activeInstansi.nama} - ${activeInstansi.jurusan}`,
+            peluang1: skdAnalytics.peluangLolosTahap1,
+            status1:
+              skdAnalytics.totalSKD === 0
+                ? "-"
+                : skdAnalytics.isLulusPassingGrade
+                ? "Memenuhi Ambang Batas"
+                : "Belum Memenuhi Ambang Batas",
+            target2: "-",
+            peluang2: 0,
+            status2: "-",
+            catatanBK: "-",
+          };
+
+    const rawData = {
+      activeTab,
+      namaSiswa: nama,
+      kelasSiswa: kelas,
+      tanggal: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      modalAkademikPTN: numAkademik,
+      targetMandiri1: targetMandiri1.trim(),
+      targetMandiri2: targetMandiri2.trim(),
+      bobotPrestasi,
+      bobotTahfidz,
+      bobotPortofolio,
+      ptnAnalytics,
+      activeInstansi,
+      skorTWK: numTWK,
+      skorTIU: numTIU,
+      skorTKP: numTKP,
+      nilaiRaporKedinasan: numRaporDinas,
+      skdAnalytics,
+    };
+
+    return { ringkasan, rawData };
   };
 
   // 3. GENERATE RAPOR DOKUMEN CETAK
@@ -890,14 +988,17 @@ export default function ModulMandiriPage() {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleProceedToReport}
-            className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>Buka Laporan Pemetaan Mandiri (1 Hal. A4)</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            <button
+              type="button"
+              onClick={handleProceedToReport}
+              className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Buka Laporan Pemetaan Mandiri (1 Hal. A4)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <ArchiveButton jalur="Mandiri" buildPayload={buildArchivePayload} />
+          </div>
         </section>
 
         <p className="text-[11.5px] text-[#334155] text-center">

@@ -4,6 +4,7 @@ import databaseSnbtLokal from "@/data/database_snbt.json";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
+import ArchiveButton from "@/components/ArchiveButton";
 import {
   hitungTKATerbobot,
   hitungPeluangSigmoid,
@@ -720,6 +721,116 @@ export default function ModulSNBPPage() {
     analisisT1.itk > 0 &&
     analisisT2.itk > 0 &&
     analisisT2.itk < analisisT1.itk;
+
+  const buildArchivePayload = () => {
+    const nama = namaSiswa.trim().toUpperCase();
+    const kelas = kelasSiswa.trim().toUpperCase();
+    const detailTKAItems = [
+      ...TKA_WAJIB_MAPEL.map((mapel) => ({
+        mapel,
+        nilai: typeof tkaWajib[mapel] === "number" ? tkaWajib[mapel] : 0,
+      })),
+      ...tkaPilihan
+        .filter((p) => p.mapel.trim())
+        .map((p) => ({
+          mapel: p.mapel.trim(),
+          nilai: typeof p.nilai === "number" ? p.nilai : 0,
+        })),
+    ].filter((it) => it.nilai > 0);
+    const detail5TKA =
+      detailTKAItems.length > 0
+        ? detailTKAItems.map((it) => `${it.mapel}: ${it.nilai}`).join("; ")
+        : "-";
+
+    const statusLabel = (p: number) =>
+      p <= 0 ? "-" : getPeluangBadgeStyle(p).label;
+
+    const ringkasan = {
+      nama,
+      kelas: kelas || "-",
+      rumpun,
+      statusEligible,
+      peringkatKuota:
+        typeof rankingParalel === "number" && rankingParalel > 0
+          ? String(rankingParalel)
+          : "-",
+      rerataSemuaMapel:
+        grandAvgRapor > 0 ? Number(grandAvgRapor.toFixed(1)) : 0,
+      modalRapor5050: analisisT1.modalRaporSNBP || analisisT2.modalRaporSNBP || 0,
+      rerataTKABiasa: tkaSummary.rataBiasa || numericTKALegacy || 0,
+      detail5TKA,
+      ptn1: target1?.kampus || "-",
+      prodi1: target1?.prodi || "-",
+      tkaTerbobot1: analisisT1.tkaTerbobot || 0,
+      itk1: analisisT1.itk || 0,
+      betaTKA1: analisisT1.tkaSource === "5mapel" ? analisisT1.betaTKA : "",
+      peluang1: analisisT1.peluang || 0,
+      status1: statusLabel(analisisT1.peluang),
+      ptn2: target2?.kampus || "-",
+      prodi2: target2?.prodi || "-",
+      tkaTerbobot2: analisisT2.tkaTerbobot || 0,
+      itk2: analisisT2.itk || 0,
+      betaTKA2: analisisT2.tkaSource === "5mapel" ? analisisT2.betaTKA : "",
+      peluang2: analisisT2.peluang || 0,
+      status2: statusLabel(analisisT2.peluang),
+      catatanBK: catatanKonseling.trim() || "-",
+    };
+
+    const rawData = {
+      namaSiswa: nama,
+      kelasSiswa: kelas,
+      rankingParalel:
+        typeof rankingParalel === "number" && rankingParalel > 0
+          ? rankingParalel
+          : null,
+      rumpun,
+      statusEligible,
+      tanggal: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      target1,
+      target2,
+      grandAvgRapor: Number(grandAvgRapor.toFixed(1)),
+      indeksEligible: Number(grandAvgRapor.toFixed(1)),
+      raporSemuaMapel800: raporIRT,
+      modalRaporSNBP: analisisT1.modalRaporSNBP,
+      indeksEligiblePerSemester,
+      raporIRT,
+      skorTKA:
+        analisisT1.tkaTerbobot > 0
+          ? analisisT1.tkaTerbobot
+          : tkaSummary.rataBiasa || numericTKALegacy,
+      tkaDetail:
+        tkaSummary.jumlahValid > 0
+          ? {
+              skala: "800",
+              wajib: TKA_WAJIB_MAPEL.map((mapel) => ({
+                mapel,
+                nilai: typeof tkaWajib[mapel] === "number" ? tkaWajib[mapel] : 0,
+              })),
+              pilihan: tkaPilihan.map((p) => ({
+                mapel: p.mapel,
+                nilai: typeof p.nilai === "number" ? p.nilai : 0,
+              })),
+              rataBiasa: tkaSummary.rataBiasa,
+            }
+          : null,
+      modalAkademikSNBP: analisisT1.modalRaporSNBP,
+      peluangP1: analisisT1.peluang,
+      peluangP2: analisisT2.peluang,
+      mapelPendukungT1,
+      mapelPendukungT2,
+      analisisT1,
+      analisisT2,
+      catatanKonseling: catatanKonseling.trim(),
+      raporData,
+      activeMapelList,
+    };
+
+    return { ringkasan, rawData };
+  };
 
   // 8. TERUSKAN KE LEMBAR RAPOR RESMI SNBP (BACKWARD-COMPATIBLE)
   const handleProceedToReport = () => {
@@ -1731,14 +1842,17 @@ export default function ModulSNBPPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleProceedToReport}
-            className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>Buka Laporan Pemetaan SNBP (2 Hal. A4)</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            <button
+              type="button"
+              onClick={handleProceedToReport}
+              className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Buka Laporan Pemetaan SNBP (2 Hal. A4)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <ArchiveButton jalur="SNBP" buildPayload={buildArchivePayload} />
+          </div>
         </section>
 
         <p className="text-[11.5px] text-[#334155] text-center">

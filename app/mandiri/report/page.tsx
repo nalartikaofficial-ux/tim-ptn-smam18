@@ -464,6 +464,15 @@ export default function LaporanResmiMandiriPage() {
     el.style.height = `${Math.max(30, el.scrollHeight)}px`;
   }, [catatanEdit]);
 
+  // Nama file default saat Save as PDF
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const clean = (s: string) =>
+      s.trim().replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+    const parts = ["Mandiri_2027", clean(kelasSiswaEdit), clean(namaSiswaEdit)].filter(Boolean);
+    document.title = parts.join("_");
+  }, [namaSiswaEdit, kelasSiswaEdit]);
+
   if (!data) {
     return (
       <div

@@ -4,6 +4,7 @@ import databaseSnbtLokal from "@/data/database_snbt.json";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
+import ArchiveButton from "@/components/ArchiveButton";
 import {
   Search,
   BookOpen,
@@ -247,6 +248,52 @@ export default function ModulSNBTPage() {
       peluang2: calcPeluang(target2),
     };
   }, [subtesScores, target1, target2]);
+
+  const buildArchivePayload = () => {
+    const nama = namaSiswa.trim().toUpperCase();
+    const kelas = kelasSiswa.trim().toUpperCase();
+    const statusLabel = (p: number) =>
+      p <= 0 ? "-" : p >= 65 ? "Realistis" : p >= 50 ? "Moderat" : "Sangat Ketat";
+    const ringkasan = {
+      nama,
+      kelas: kelas || "-",
+      avgTO1: analytics.avgTO1,
+      avgTO2: analytics.avgTO2,
+      avgTO3: analytics.avgTO3,
+      proyeksi: analytics.weightedScore,
+      subtesTertinggi:
+        analytics.strongest.score > 0
+          ? `${analytics.strongest.label} (${analytics.strongest.score})`
+          : "-",
+      subtesBottleneck:
+        analytics.bottleneck.score > 0
+          ? `${analytics.bottleneck.label} (${analytics.bottleneck.score})`
+          : "-",
+      ptn1: target1?.kampus || "-",
+      prodi1: target1?.prodi || "-",
+      peluang1: analytics.peluang1,
+      status1: statusLabel(analytics.peluang1),
+      ptn2: target2?.kampus || "-",
+      prodi2: target2?.prodi || "-",
+      peluang2: analytics.peluang2,
+      status2: statusLabel(analytics.peluang2),
+      catatanBK: "-",
+    };
+    const rawData = {
+      namaSiswa: nama,
+      kelasSiswa: kelas,
+      tanggal: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      target1,
+      target2,
+      subtesScores,
+      analytics,
+    };
+    return { ringkasan, rawData };
+  };
 
   // 6. GENERATE & LANJUT KE RAPOR
   const handleProceedToReport = () => {
@@ -798,14 +845,17 @@ export default function ModulSNBTPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleProceedToReport}
-            className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>Buka Laporan Pemetaan SNBT (2 Hal. A4)</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            <button
+              type="button"
+              onClick={handleProceedToReport}
+              className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Buka Laporan Pemetaan SNBT (2 Hal. A4)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <ArchiveButton jalur="SNBT" buildPayload={buildArchivePayload} />
+          </div>
         </section>
 
         <p className="text-[11.5px] text-[#334155] text-center">

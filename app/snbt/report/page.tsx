@@ -790,6 +790,15 @@ export default function LaporanResmiMultiTOPage() {
     el.style.height = `${Math.max(30, el.scrollHeight)}px`;
   }, [catatanEdit]);
 
+  // Nama file default saat Save as PDF
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const clean = (s: string) =>
+      s.trim().replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+    const parts = ["SNBT_2027", clean(kelasSiswaEdit), clean(namaSiswaEdit)].filter(Boolean);
+    document.title = parts.join("_");
+  }, [namaSiswaEdit, kelasSiswaEdit]);
+
   const subtesScores = data?.subtesScores || {};
   const orderedKeys = useMemo(() => {
     const existingKeys = Object.keys(subtesScores);
