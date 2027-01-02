@@ -25,6 +25,8 @@ export interface TKATerbobotResult {
   adaBottleneck: boolean;
   betaBottleneck: number;
   betaTKA: number;
+  sumberValidasi: "ACUAN_PRODI" | "MANUAL_P1P2";
+  mapelAcuan: string[];
   rincian: TKARincianItem[];
 }
 
@@ -121,10 +123,38 @@ export function hitungTKATerbobot(params: {
   modalRaporSNBP: number;
   targetP1: string;
   targetP2: string;
+  acuanProdi?: string[];
+  adaAcuanProdi?: boolean;
 }): TKATerbobotResult {
-  const { items, modalRaporSNBP, targetP1, targetP2 } = params;
-  const keyP1 = canonicalizeMapel(targetP1);
-  const keyP2 = canonicalizeMapel(targetP2);
+  const {
+    items,
+    modalRaporSNBP,
+    targetP1,
+    targetP2,
+    acuanProdi = [],
+    adaAcuanProdi = false,
+  } = params;
+
+  const acuanClean = acuanProdi
+    .map((m) => String(m || "").trim())
+    .filter((m) => m.length > 0);
+  const acuanKeys = Array.from(
+    new Set(acuanClean.map((m) => canonicalizeMapel(m)).filter(Boolean))
+  );
+  const useAcuanProdi = Boolean(adaAcuanProdi) && acuanKeys.length > 0;
+  const sumberValidasi: "ACUAN_PRODI" | "MANUAL_P1P2" = useAcuanProdi
+    ? "ACUAN_PRODI"
+    : "MANUAL_P1P2";
+
+  const manualLabels = [targetP1, targetP2]
+    .map((m) => String(m || "").trim())
+    .filter((m) => m.length > 0);
+  const manualKeys = Array.from(
+    new Set(manualLabels.map((m) => canonicalizeMapel(m)).filter(Boolean))
+  );
+  const activeTargetKeys = new Set(useAcuanProdi ? acuanKeys : manualKeys);
+  const mapelAcuan = useAcuanProdi ? acuanClean : manualLabels;
+
   const validModalRapor =
     Number.isFinite(modalRaporSNBP) && modalRaporSNBP > 0
       ? Math.round(modalRaporSNBP)
@@ -149,6 +179,8 @@ export function hitungTKATerbobot(params: {
       adaBottleneck: false,
       betaBottleneck: 0,
       betaTKA: 0,
+      sumberValidasi,
+      mapelAcuan,
       rincian: [],
     };
   }
@@ -156,21 +188,23 @@ export function hitungTKATerbobot(params: {
   let sumPlain = 0;
   let sumWeighted = 0;
   let sumWeight = 0;
-  let p1Matched = false;
-  let p2Matched = false;
   let adaBottleneck = false;
   const matchedScores: number[] = [];
+  const matchedTargetKeys = new Set<string>();
 
   const rincian: TKARincianItem[] = validItems.map((it) => {
     const key = canonicalizeMapel(it.mapel);
-    const matchP1 = Boolean(keyP1) && key === keyP1;
-    const matchP2 = Boolean(keyP2) && key === keyP2;
-    const cocok = matchP1 || matchP2;
+    // Hanya izinkan maksimal 2 mapel unik sebagai bobot 3x (jumlahCocok tetap 0 | 1 | 2).
+    // "matematika_umum" (TKA wajib Matematika) tidak pernah sama dengan "matematika_lanjut".
+    const isTarget = Boolean(key) && activeTargetKeys.has(key);
+    const cocok =
+      isTarget && (matchedTargetKeys.has(key) || matchedTargetKeys.size < 2);
     const bobot: 1 | 3 = cocok ? 3 : 1;
 
-    if (matchP1) p1Matched = true;
-    if (matchP2) p2Matched = true;
-    if (cocok) matchedScores.push(it.nilai);
+    if (cocok) {
+      matchedTargetKeys.add(key);
+      matchedScores.push(it.nilai);
+    }
     if (it.nilai < 500) adaBottleneck = true;
 
     sumPlain += it.nilai;
@@ -185,11 +219,7 @@ export function hitungTKATerbobot(params: {
     };
   });
 
-  // Hitung unik target P1/P2 yang terwakili
-  const uniqueTargets = new Set<string>();
-  if (p1Matched && keyP1) uniqueTargets.add(keyP1);
-  if (p2Matched && keyP2) uniqueTargets.add(keyP2);
-  const jumlahCocok = Math.min(2, uniqueTargets.size) as 0 | 1 | 2;
+  const jumlahCocok = Math.min(2, matchedTargetKeys.size) as 0 | 1 | 2;
 
   const rataBiasa = Math.round(sumPlain / validItems.length);
   const tkaTerbobot = sumWeight > 0 ? Math.round(sumWeighted / sumWeight) : 0;
@@ -228,6 +258,8 @@ export function hitungTKATerbobot(params: {
     adaBottleneck,
     betaBottleneck,
     betaTKA,
+    sumberValidasi,
+    mapelAcuan,
     rincian,
   };
 }

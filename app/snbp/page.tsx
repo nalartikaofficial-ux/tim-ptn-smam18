@@ -10,7 +10,9 @@ import {
   hitungPeluangSigmoid,
   clampSkalaTKA800,
   getFaktorITKFromKlaster,
+  canonicalizeMapel,
 } from "@/lib/peluang-engine";
+import { cariAcuanMapelProdi } from "@/lib/mapel-pendukung-snbp";
 import {
   Search,
   BookOpen,
@@ -62,6 +64,14 @@ interface TargetAnalysis {
   betaTKA: number;
   adaBottleneckTKA: boolean;
   tkaSource: "5mapel" | "legacy" | "none";
+  sumberValidasi: "ACUAN_PRODI" | "MANUAL_P1P2";
+  mapelAcuan: string[];
+  acuanMatched: boolean;
+  acuanKelompok: string;
+  acuanRekomendasi: [string, string];
+  acuanOpsiValid: string[];
+  adaKetidaksesuaianP1P2: boolean;
+  isTKABerbedaDariP1P2: boolean;
   modalSNBP: number;
   ambangEst: number;
   gap: number | null;
@@ -277,10 +287,20 @@ export default function ModulSNBPPage() {
   }, [rawDatabase, searchQuery, jenjangFilter]);
 
   const handleSelectProdi = (item: ProdiItem) => {
+    const acuan = cariAcuanMapelProdi(item.prodi);
+    const autoPair: [string, string] | null = acuan.matched
+      ? [
+          activeMapelList.find((m) => m.name === acuan.rekomendasi[0])?.id || "",
+          activeMapelList.find((m) => m.name === acuan.rekomendasi[1])?.id || "",
+        ]
+      : null;
+
     if (activeSlot === 1) {
       setTarget1(item);
+      if (autoPair) setMapelPendukungT1(autoPair);
     } else {
       setTarget2(item);
+      if (autoPair) setMapelPendukungT2(autoPair);
     }
     setShowModal(false);
     setSearchQuery("");
@@ -308,36 +328,62 @@ export default function ModulSNBPPage() {
     setNamaSiswa("FADHILLAH UMAR");
     setKelasSiswa("XII-1");
     setRankingParalel(1);
-    const sample1 =
-      rawDatabase.find((item) => item.id === "snbt-4448") ||
-      rawDatabase.find(
-        (item) =>
-          item.kampus.includes("SEBELAS MARET") &&
-          item.prodi.includes("KEDOKTERAN")
-      ) ||
-      SAMPLE_TARGET_1_FALLBACK;
-    const sample2 =
-      rawDatabase.find((item) => item.id === "snbt-1073") ||
-      rawDatabase.find(
-        (item) =>
-          item.kampus === "UNIVERSITAS INDONESIA" && item.prodi === "FARMASI"
-      ) ||
-      SAMPLE_TARGET_2_FALLBACK;
-    setTarget1(sample1);
-    setTarget2(sample2);
-
     const hasBio = activeMapelList.some((m) => m.id === "biologi");
     const hasKim = activeMapelList.some((m) => m.id === "kimia");
-    const hasMtkUmum = activeMapelList.some((m) => m.id === "mtk_umum");
-    if (hasBio && hasKim && hasMtkUmum) {
+    if (hasBio && hasKim) {
+      const sample1 =
+        rawDatabase.find((item) => item.id === "snbt-4448") ||
+        rawDatabase.find(
+          (item) =>
+            item.kampus.includes("SEBELAS MARET") &&
+            item.prodi.includes("KEDOKTERAN")
+        ) ||
+        SAMPLE_TARGET_1_FALLBACK;
+      const sample2 =
+        rawDatabase.find((item) => item.id === "snbt-1073") ||
+        rawDatabase.find(
+          (item) =>
+            item.kampus === "UNIVERSITAS INDONESIA" && item.prodi === "FARMASI"
+        ) ||
+        SAMPLE_TARGET_2_FALLBACK;
+      setTarget1(sample1);
+      setTarget2(sample2);
       setMapelPendukungT1(["biologi", "kimia"]);
-      setMapelPendukungT2(["kimia", "mtk_umum"]);
+      setMapelPendukungT2(["biologi", "kimia"]);
     } else {
-      const m0 = activeMapelList[1]?.id || activeMapelList[0]?.id || "";
-      const m1 = activeMapelList[2]?.id || activeMapelList[1]?.id || "";
-      const m2 = activeMapelList[3]?.id || activeMapelList[0]?.id || "";
-      setMapelPendukungT1([m0, m1]);
-      setMapelPendukungT2([m1, m2]);
+      const sampleIps1 =
+        rawDatabase.find(
+          (item) =>
+            item.prodi.toUpperCase() === "ILMU KOMUNIKASI" &&
+            item.jenjang === "S1"
+        ) ||
+        rawDatabase.find((item) =>
+          item.prodi.toUpperCase().includes("KOMUNIKASI")
+        ) ||
+        SAMPLE_TARGET_1_FALLBACK;
+      const sampleIps2 =
+        rawDatabase.find(
+          (item) =>
+            item.prodi.toUpperCase() === "SOSIOLOGI" && item.jenjang === "S1"
+        ) ||
+        rawDatabase.find((item) =>
+          item.prodi.toUpperCase().includes("SOSIOLOGI")
+        ) ||
+        SAMPLE_TARGET_2_FALLBACK;
+      setTarget1(sampleIps1);
+      setTarget2(sampleIps2);
+      const acuan1 = cariAcuanMapelProdi(sampleIps1.prodi);
+      const acuan2 = cariAcuanMapelProdi(sampleIps2.prodi);
+      const pickPair = (acuan: ReturnType<typeof cariAcuanMapelProdi>): [string, string] => [
+        activeMapelList.find((m) => m.name === acuan.rekomendasi[0])?.id ||
+          activeMapelList.find((m) => m.id === "sosiologi")?.id ||
+          "",
+        activeMapelList.find((m) => m.name === acuan.rekomendasi[1])?.id ||
+          activeMapelList.find((m) => m.id === "ekonomi")?.id ||
+          "",
+      ];
+      setMapelPendukungT1(pickPair(acuan1));
+      setMapelPendukungT2(pickPair(acuan2));
     }
 
     const presetIPA: Record<string, number[]> = {
@@ -386,10 +432,10 @@ export default function ModulSNBPPage() {
       ]);
     } else {
       const p1Opt =
-        activeMapelList.find((m) => m.id === "ekonomi")?.name ||
+        activeMapelList.find((m) => m.id === "sosiologi")?.name ||
         TKA_PILIHAN_OPTIONS[0];
       const p2Opt =
-        activeMapelList.find((m) => m.id === "sosiologi")?.name ||
+        activeMapelList.find((m) => m.id === "ekonomi")?.name ||
         TKA_PILIHAN_OPTIONS[1];
       setTkaWajib({
         "Bahasa Indonesia": 680,
@@ -562,12 +608,53 @@ export default function ModulSNBPPage() {
     const klaster = getKlasterKeketatan(target, itk);
     const ambangEst = calcAmbangEst(target);
 
-    // Hitung Validator TKA 5 mapel skala 200-800 terhadap modalRaporSNBP & P1/P2
+    // Acuan umum mapel pendukung SNBP berdasarkan nama prodi target
+    const acuan = target
+      ? cariAcuanMapelProdi(target.prodi)
+      : {
+          matched: false,
+          kelompok: "Cek Manual",
+          rekomendasi: ["", ""] as [string, string],
+          opsiValid: [] as string[],
+        };
+    const validAcuanKeys = new Set(
+      acuan.opsiValid.map((n) => canonicalizeMapel(n))
+    );
+    const p1CocokAcuan =
+      Boolean(p1Name) && validAcuanKeys.has(canonicalizeMapel(p1Name));
+    const p2CocokAcuan =
+      Boolean(p2Name) && validAcuanKeys.has(canonicalizeMapel(p2Name));
+    const rek0InRumpun =
+      !acuan.rekomendasi[0] ||
+      activeMapelList.some((m) => m.name === acuan.rekomendasi[0]);
+    const rek1InRumpun =
+      !acuan.rekomendasi[1] ||
+      activeMapelList.some((m) => m.name === acuan.rekomendasi[1]);
+    const adaKetidaksesuaianP1P2 =
+      Boolean(target) &&
+      acuan.matched &&
+      (!p1CocokAcuan || !p2CocokAcuan) &&
+      Boolean(p1Name || p2Name || !rek0InRumpun || !rek1InRumpun);
+
+    const pilihanTKAKeys = tkaPilihan
+      .filter((p) => p.mapel.trim() && typeof p.nilai === "number" && p.nilai > 0)
+      .map((p) => canonicalizeMapel(p.mapel));
+    const p1p2Keys = new Set(
+      [canonicalizeMapel(p1Name), canonicalizeMapel(p2Name)].filter(Boolean)
+    );
+    const isTKABerbedaDariP1P2 =
+      pilihanTKAKeys.length > 0 &&
+      p1p2Keys.size > 0 &&
+      pilihanTKAKeys.some((k) => !p1p2Keys.has(k));
+
+    // Hitung Validator TKA 5 mapel skala 200-800 terhadap acuan prodi (fallback manual P1/P2)
     const tkaCalc = hitungTKATerbobot({
       items: tkaItems,
       modalRaporSNBP,
       targetP1: p1Name,
       targetP2: p2Name,
+      acuanProdi: acuan.opsiValid,
+      adaAcuanProdi: acuan.matched,
     });
     let tkaTerbobot = 0;
     let jumlahCocokTKA: 0 | 1 | 2 = 0;
@@ -578,6 +665,9 @@ export default function ModulSNBPPage() {
     let betaTKA = 0;
     let adaBottleneckTKA = false;
     let tkaSource: "5mapel" | "legacy" | "none" = "none";
+    const sumberValidasi: "ACUAN_PRODI" | "MANUAL_P1P2" =
+      tkaCalc.sumberValidasi;
+    const mapelAcuan = tkaCalc.mapelAcuan;
 
     if (tkaCalc.jumlahValid > 0) {
       tkaTerbobot = tkaCalc.tkaTerbobot;
@@ -671,6 +761,14 @@ export default function ModulSNBPPage() {
       betaTKA,
       adaBottleneckTKA,
       tkaSource,
+      sumberValidasi,
+      mapelAcuan,
+      acuanMatched: acuan.matched,
+      acuanKelompok: acuan.kelompok,
+      acuanRekomendasi: acuan.rekomendasi,
+      acuanOpsiValid: acuan.opsiValid,
+      adaKetidaksesuaianP1P2,
+      isTKABerbedaDariP1P2,
       modalSNBP,
       ambangEst,
       gap,
@@ -695,6 +793,7 @@ export default function ModulSNBPPage() {
       raporData,
       activeMapelList,
       tkaItems,
+      tkaPilihan,
       numericTKALegacy,
       raporIRT,
     ]
@@ -709,10 +808,70 @@ export default function ModulSNBPPage() {
       raporData,
       activeMapelList,
       tkaItems,
+      tkaPilihan,
       numericTKALegacy,
       raporIRT,
     ]
   );
+
+  // Peringatan global di Kartu 3 bila mapel pilihan TKA tidak cocok dengan satu pun
+  // acuan opsiValid dari Pilihan 1 maupun Pilihan 2 yang sudah dipilih.
+  const tkaPilihanMismatchWarning = useMemo(() => {
+    const selectedTKA = tkaPilihan
+      .map((p) => p.mapel.trim())
+      .filter((m) => m.length > 0);
+    if (selectedTKA.length === 0) return null;
+
+    const targetsWithAcuan: {
+      label: string;
+      prodi: string;
+      acuan: ReturnType<typeof cariAcuanMapelProdi>;
+    }[] = [];
+
+    if (target1) {
+      const a1 = cariAcuanMapelProdi(target1.prodi);
+      if (a1.matched) {
+        targetsWithAcuan.push({
+          label: "Pilihan 1",
+          prodi: target1.prodi,
+          acuan: a1,
+        });
+      }
+    }
+    if (target2) {
+      const a2 = cariAcuanMapelProdi(target2.prodi);
+      if (a2.matched) {
+        targetsWithAcuan.push({
+          label: "Pilihan 2",
+          prodi: target2.prodi,
+          acuan: a2,
+        });
+      }
+    }
+
+    if (targetsWithAcuan.length === 0) return null;
+
+    const combinedValidKeys = new Set<string>();
+    targetsWithAcuan.forEach((t) => {
+      t.acuan.opsiValid.forEach((m) => {
+        combinedValidKeys.add(canonicalizeMapel(m));
+      });
+    });
+
+    const mismatched = selectedTKA.filter(
+      (m) => !combinedValidKeys.has(canonicalizeMapel(m))
+    );
+    if (mismatched.length === 0) return null;
+
+    const acuanSummary = targetsWithAcuan
+      .map(
+        (t) =>
+          `${t.label} (${t.prodi}: ${t.acuan.rekomendasi[0]} & ${t.acuan.rekomendasi[1]})`
+      )
+      .join(" maupun ");
+
+    return `Perhatian: ${mismatched.join(" & ")} tidak sesuai acuan ${acuanSummary}.`;
+  }, [target1, target2, tkaPilihan]);
 
   // Peringatan strategis bila ITK Target 2 lebih ketat (lebih kecil) dari Target 1
   const showUrutanWarning =
@@ -1031,6 +1190,49 @@ export default function ModulSNBPPage() {
                 </select>
               </div>
             </div>
+
+            {target && analisis.adaKetidaksesuaianP1P2 && (
+              <div className="p-2.5 rounded-lg bg-[#FDF8EA] border border-[#E5C97B] border-l-[3px] border-l-[#842029] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px]">
+                <div className="flex items-start gap-2 text-[#0B1F3A] min-w-0">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#842029] shrink-0 mt-0.5" />
+                  <span className="leading-snug">
+                    Mapel pendukung tidak sesuai acuan umum{" "}
+                    <strong>{target.prodi}</strong> (
+                    <strong>{analisis.acuanRekomendasi[0]}</strong> &amp;{" "}
+                    <strong>{analisis.acuanRekomendasi[1]}</strong>).
+                    {(!activeMapelList.some(
+                      (m) => m.name === analisis.acuanRekomendasi[0]
+                    ) ||
+                      !activeMapelList.some(
+                        (m) => m.name === analisis.acuanRekomendasi[1]
+                      )) && (
+                      <span className="text-[#8A4B08]">
+                        {" "}
+                        Sebagian mapel acuan berada pada rumpun{" "}
+                        {rumpun === "IPA" ? "IPS" : "IPA"}.
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id0 =
+                      activeMapelList.find(
+                        (m) => m.name === analisis.acuanRekomendasi[0]
+                      )?.id || "";
+                    const id1 =
+                      activeMapelList.find(
+                        (m) => m.name === analisis.acuanRekomendasi[1]
+                      )?.id || "";
+                    setSelectedPair([id0, id1]);
+                  }}
+                  className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#EEF4FA] border border-[#0F294A] text-[#0F294A] text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  Sesuaikan ke Acuan Prodi
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1071,17 +1273,50 @@ export default function ModulSNBPPage() {
             </div>
             {analisis.tkaSource === "5mapel" && (
               <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1 mt-0.5 border-t border-slate-100 text-[11px] tabular-nums">
-                <span className="text-[#334155]">
-                  TKA Terbobot:{" "}
-                  <strong className="text-[#0B1F3A]">
-                    {analisis.tkaTerbobot}
-                  </strong>{" "}
-                  ({analisis.jumlahCocokTKA}/2 linear,{" "}
-                  {analisis.selisihTKAVsRapor >= 0
-                    ? `+${analisis.selisihTKAVsRapor}`
-                    : analisis.selisihTKAVsRapor}{" "}
-                  vs rapor)
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[#334155]">
+                  <span>
+                    TKA Terbobot:{" "}
+                    <strong className="text-[#0B1F3A]">
+                      {analisis.tkaTerbobot}
+                    </strong>
+                  </span>
+                  {analisis.sumberValidasi === "ACUAN_PRODI" ? (
+                    <span
+                      className="font-semibold"
+                      style={{
+                        color:
+                          analisis.jumlahCocokTKA === 2
+                            ? "#0F5132"
+                            : analisis.jumlahCocokTKA === 1
+                            ? "#8A4B08"
+                            : "#842029",
+                      }}
+                    >
+                      (
+                      {analisis.jumlahCocokTKA === 2
+                        ? "2/2 sesuai acuan prodi"
+                        : analisis.jumlahCocokTKA === 1
+                        ? "1/2 sesuai acuan prodi"
+                        : `0/2 tidak sesuai prodi (acuan: ${analisis.acuanRekomendasi[0]}, ${analisis.acuanRekomendasi[1]})`}
+                      )
+                    </span>
+                  ) : (
+                    <span className="font-medium text-[#334155]">
+                      (cek manual vs P1/P2)
+                    </span>
+                  )}
+                  {analisis.isTKABerbedaDariP1P2 && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#FDF8EA] border border-[#C59B27] text-[#6B5416] text-[10px] font-semibold">
+                      TKA &ne; P1/P2
+                    </span>
+                  )}
+                  <span>
+                    {analisis.selisihTKAVsRapor >= 0
+                      ? `+${analisis.selisihTKAVsRapor}`
+                      : analisis.selisihTKAVsRapor}{" "}
+                    vs rapor
+                  </span>
+                </div>
                 <span
                   className="font-semibold"
                   style={{
@@ -1733,6 +1968,13 @@ export default function ModulSNBPPage() {
                   ))}
                 </div>
               </div>
+
+              {tkaPilihanMismatchWarning && (
+                <div className="p-2.5 rounded-lg bg-[#FDF8EA] border border-[#E5C97B] border-l-[3px] border-l-[#842029] flex items-start gap-2 text-[11.5px] text-[#0B1F3A]">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#842029] shrink-0 mt-0.5" />
+                  <span className="leading-snug">{tkaPilihanMismatchWarning}</span>
+                </div>
+              )}
 
               {/* Ringkasan Rata-rata Biasa & Penjelasan Bobot 3x */}
               <div className="pt-2.5 border-t border-[#CFD9E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
