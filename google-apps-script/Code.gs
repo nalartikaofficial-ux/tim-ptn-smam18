@@ -1,11 +1,16 @@
 /**
- * Google Apps Script — Pengarsipan 1 Klik Per Siswa TIM-PTN 2027
+ * Google Apps Script — Pengarsipan 2 Mode Per Siswa TIM-PTN 2027
  * SMA Muhammadiyah 18 Jakarta (School of Champion)
  *
- * Fitur:
- * - Menyimpan 1 baris data terstruktur ke Google Sheets (tab Rekap_SNBP / Rekap_SNBT / Rekap_Mandiri)
- * - Menyimpan PDF ringkasan formal & backup .json ke Google Drive ({jalur}_2027/ & JSON_Backup/)
- * - Khusus 1 siswa yang sedang dibuka (TANPA pengolahan lintas siswa / tabrakan)
+ * Mode:
+ * - 'SHEET' : hanya menyimpan riwayat konsultasi ke Google Sheet (TANPA menyentuh DriveApp),
+ *             otomatis menyisipkan baris tepat di bawah baris terakhir siswa yang sama (insertRowAfter).
+ * - 'DRIVE' : menyimpan PDF ringkasan formal & backup .json ke Google Drive (menimpa file lama
+ *             siswa yang sama), lalu memperbarui baris terakhir menjadi 'Final' + tautan Drive
+ *             (atau menyisipkan baris 'Final' baru tepat di bawahnya jika target/skor berubah
+ *             atau siswa belum pernah tersimpan di Sheet).
+ *
+ * Khusus 1 siswa yang sedang dibuka (TANPA pengolahan lintas siswa / tabrakan).
  */
 
 const CONFIG = {
@@ -13,16 +18,14 @@ const CONFIG = {
   SHEET_ID: 'GANTI_DENGAN_ID_GOOGLE_SHEET',
   SECRET_TOKEN: 'GANTI_DENGAN_TOKEN_RAHASIA_PANJANG',
   TIMEZONE: 'Asia/Jakarta',
-  // 'UPSERT' : memperbarui baris & menimpa file milik siswa yang sama sambil
-  //            mempertahankan kolom manual terakhir (Hasil Resmi & Prodi/Instansi Diterima).
-  // 'APPEND' : selalu menambah baris & file baru dengan akhiran waktu sebagai riwayat tiap sesi.
-  MODE_SIMPAN: 'UPSERT',
 };
 
 const HEADERS = {
   SNBP: [
     'Waktu Simpan',
     'Kunci Unik',
+    'Sesi Ke-',
+    'Status Konsul',
     'Nama Siswa',
     'Kelas',
     'Rumpun',
@@ -55,6 +58,8 @@ const HEADERS = {
   SNBT: [
     'Waktu Simpan',
     'Kunci Unik',
+    'Sesi Ke-',
+    'Status Konsul',
     'Nama Siswa',
     'Kelas',
     'Rerata TO 1',
@@ -80,6 +85,8 @@ const HEADERS = {
   Mandiri: [
     'Waktu Simpan',
     'Kunci Unik',
+    'Sesi Ke-',
+    'Status Konsul',
     'Nama Siswa',
     'Kelas',
     'Mode',
@@ -99,6 +106,32 @@ const HEADERS = {
   ],
 };
 
+const COMPARE_COLUMNS = {
+  SNBP: [
+    'PTN Pil. 1',
+    'Prodi Pil. 1',
+    'PTN Pil. 2',
+    'Prodi Pil. 2',
+    'Modal Rapor 50/50',
+    'Rerata TKA Biasa',
+    'Detail 5 Nilai TKA (200-800)',
+  ],
+  SNBT: [
+    'PTN Pil. 1',
+    'Prodi Pil. 1',
+    'PTN Pil. 2',
+    'Prodi Pil. 2',
+    'Proyeksi 50:30:20',
+  ],
+  Mandiri: [
+    'Mode',
+    'Target Pil. 1',
+    'Target Pil. 2',
+    'Skor Akademik',
+    'Bonus Prestasi/Tahfidz/Portofolio',
+  ],
+};
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -111,6 +144,11 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     if (!body || body.token !== CONFIG.SECRET_TOKEN) {
       return jsonOut_({ ok: false, error: 'Token arsip tidak valid.' });
+    }
+
+    const mode = String(body.mode || 'SHEET').trim().toUpperCase();
+    if (mode !== 'SHEET' && mode !== 'DRIVE') {
+      return jsonOut_({ ok: false, error: 'Mode arsip harus SHEET atau DRIVE.' });
     }
 
     const jalurRaw = cleanText_(body.jalur);
@@ -131,26 +169,83 @@ function doPost(e) {
 
     const now = new Date();
     const timestamp = Utilities.formatDate(now, CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
-    const stampSuffix = Utilities.formatDate(now, CONFIG.TIMEZONE, 'yyyyMMdd_HHmmss');
     const kunciUnik = sanitizeFile_(kelas) + '_' + sanitizeFile_(nama);
 
-    const isAppend = CONFIG.MODE_SIMPAN === 'APPEND';
-    const baseName =
-      jalur + '_' + kunciUnik + (isAppend ? '_' + stampSuffix : '');
+    const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+    const sheetName = 'Rekap_' + jalur;
+    const headers = HEADERS[jalur];
+    const sheet = getOrCreateSheet_(ss, sheetName, headers);
+    const existing = findStudentRows_(sheet, kunciUnik);
+
+    // =========================================================================
+    // MODE 1: SHEET (Riwayat konsultasi saja — TANPA menyentuh DriveApp)
+    // =========================================================================
+    if (mode === 'SHEET') {
+      let sesiKe = 1;
+      let action = 'inserted_session';
+
+      if (existing.lastRow === 0) {
+        sesiKe = 1;
+        const newRow = buildRow_(
+          jalur,
+          r,
+          nama,
+          kelas,
+          kunciUnik,
+          sesiKe,
+          'Konsultasi',
+          timestamp,
+          '-',
+          '-'
+        );
+        sheet.appendRow(newRow);
+        action = 'inserted_session';
+      } else {
+        sesiKe = existing.count + 1;
+        const newRow = buildRow_(
+          jalur,
+          r,
+          nama,
+          kelas,
+          kunciUnik,
+          sesiKe,
+          'Konsultasi',
+          timestamp,
+          '-',
+          '-'
+        );
+        sheet.insertRowAfter(existing.lastRow);
+        sheet.getRange(existing.lastRow + 1, 1, 1, headers.length).setValues([newRow]);
+        action = 'grouped_session';
+      }
+
+      return jsonOut_({
+        ok: true,
+        mode: 'SHEET',
+        action: action,
+        kunciUnik: kunciUnik,
+        sesiKe: sesiKe,
+        statusKonsul: 'Konsultasi',
+        sheetName: sheetName,
+        timestamp: timestamp,
+      });
+    }
+
+    // =========================================================================
+    // MODE 2: DRIVE (Simpan Final PDF + JSON ke Drive & sinkronisasi ke Sheet)
+    // =========================================================================
+    const baseName = jalur + '_' + kunciUnik;
     const pdfName = baseName + '.pdf';
     const jsonName = baseName + '.json';
 
-    // 1. Folder Drive: {jalur}_2027/ dan JSON_Backup/
     const rootFolder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
     const jalurFolder = getOrCreateFolder_(rootFolder, jalur + '_2027');
     const jsonFolder = getOrCreateFolder_(jalurFolder, 'JSON_Backup');
 
-    if (!isAppend) {
-      trashByName_(jalurFolder, pdfName);
-      trashByName_(jsonFolder, jsonName);
-    }
+    // Ganti file lama milik siswa yang sama agar memori Drive tetap hemat
+    trashByName_(jalurFolder, pdfName);
+    trashByName_(jsonFolder, jsonName);
 
-    // 2. Simpan backup .json
     const jsonBlob = Utilities.newBlob(
       JSON.stringify(body.rawData || {}, null, 2),
       'application/json',
@@ -159,55 +254,88 @@ function doPost(e) {
     const jsonFile = jsonFolder.createFile(jsonBlob);
     const jsonUrl = jsonFile.getUrl();
 
-    // 3. Buat PDF ringkasan formal dari HTML
     const htmlContent = buildSummaryHtml_(jalur, r, nama, kelas, timestamp);
     const htmlBlob = Utilities.newBlob(htmlContent, MimeType.HTML, baseName + '.html');
     const pdfBlob = htmlBlob.getAs(MimeType.PDF).setName(pdfName);
     const pdfFile = jalurFolder.createFile(pdfBlob);
     const pdfUrl = pdfFile.getUrl();
 
-    // 4. Simpan 1 baris ke Google Sheets
-    const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
-    const sheetName = 'Rekap_' + jalur;
-    const headers = HEADERS[jalur];
-    const sheet = getOrCreateSheet_(ss, sheetName, headers);
+    let sesiKe = 1;
+    let action = 'final_inserted';
 
-    const rowData = buildSheetRow_(jalur, r, nama, kelas, kunciUnik, timestamp, pdfUrl, jsonUrl);
-
-    let action = 'inserted';
-    if (!isAppend) {
-      const lastRow = sheet.getLastRow();
-      let foundRow = -1;
-      if (lastRow >= 2) {
-        const keyValues = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
-        for (let i = 0; i < keyValues.length; i++) {
-          if (String(keyValues[i][0] || '').trim() === kunciUnik) {
-            foundRow = i + 2;
-            break;
-          }
-        }
-      }
-
-      if (foundRow > 0) {
-        // Pertahankan 2 kolom manual terakhir (Hasil Resmi & Prodi/Instansi Diterima)
-        const manualCols = sheet.getRange(foundRow, headers.length - 1, 1, 2).getValues()[0];
-        rowData[headers.length - 2] = manualCols[0] || '';
-        rowData[headers.length - 1] = manualCols[1] || '';
-        sheet.getRange(foundRow, 1, 1, headers.length).setValues([rowData]);
-        action = 'updated';
-      } else {
-        sheet.appendRow(rowData);
-        action = 'inserted';
-      }
+    if (existing.lastRow === 0) {
+      sesiKe = 1;
+      const newRow = buildRow_(
+        jalur,
+        r,
+        nama,
+        kelas,
+        kunciUnik,
+        sesiKe,
+        'Final',
+        timestamp,
+        pdfUrl,
+        jsonUrl
+      );
+      sheet.appendRow(newRow);
+      action = 'final_inserted';
     } else {
-      sheet.appendRow(rowData);
-      action = 'appended';
+      const lastRowValues = sheet
+        .getRange(existing.lastRow, 1, 1, headers.length)
+        .getValues()[0];
+      const candidateRow = buildRow_(
+        jalur,
+        r,
+        nama,
+        kelas,
+        kunciUnik,
+        existing.count + 1,
+        'Final',
+        timestamp,
+        pdfUrl,
+        jsonUrl
+      );
+
+      if (isSameSubmission_(jalur, headers, lastRowValues, candidateRow)) {
+        const sesiColIdx = headers.indexOf('Sesi Ke-');
+        const existingSesi =
+          sesiColIdx >= 0 ? Number(lastRowValues[sesiColIdx]) : NaN;
+        sesiKe =
+          Number.isFinite(existingSesi) && existingSesi > 0
+            ? existingSesi
+            : existing.count;
+
+        // Perbarui kolom yang relevan saja menggunakan headers.indexOf agar aman
+        // dari pergeseran kolom dan mempertahankan kolom manual Hasil Resmi.
+        setCellByHeader_(sheet, headers, existing.lastRow, 'Waktu Simpan', timestamp);
+        setCellByHeader_(sheet, headers, existing.lastRow, 'Status Konsul', 'Final');
+        setCellByHeader_(sheet, headers, existing.lastRow, 'Link PDF Ringkas', pdfUrl);
+        setCellByHeader_(sheet, headers, existing.lastRow, 'Link Backup JSON', jsonUrl);
+        setCellByHeader_(
+          sheet,
+          headers,
+          existing.lastRow,
+          'Catatan BK',
+          cleanText_(r.catatanBK || '-')
+        );
+        action = 'final_updated';
+      } else {
+        sesiKe = existing.count + 1;
+        sheet.insertRowAfter(existing.lastRow);
+        sheet
+          .getRange(existing.lastRow + 1, 1, 1, headers.length)
+          .setValues([candidateRow]);
+        action = 'final_grouped';
+      }
     }
 
     return jsonOut_({
       ok: true,
+      mode: 'DRIVE',
       action: action,
       kunciUnik: kunciUnik,
+      sesiKe: sesiKe,
+      statusKonsul: 'Final',
       sheetName: sheetName,
       pdfName: pdfName,
       pdfUrl: pdfUrl,
@@ -217,7 +345,10 @@ function doPost(e) {
   } catch (err) {
     return jsonOut_({
       ok: false,
-      error: err && err.message ? String(err.message) : 'Terjadi kesalahan saat menyimpan arsip.',
+      error:
+        err && err.message
+          ? String(err.message)
+          : 'Terjadi kesalahan saat menyimpan arsip.',
     });
   } finally {
     try {
@@ -228,11 +359,77 @@ function doPost(e) {
   }
 }
 
-function buildSheetRow_(jalur, r, nama, kelas, kunciUnik, timestamp, pdfUrl, jsonUrl) {
+function findStudentRows_(sheet, kunciUnik) {
+  const sheetLastRow = sheet.getLastRow();
+  if (sheetLastRow < 2) {
+    return { lastRow: 0, count: 0 };
+  }
+  const keyValues = sheet.getRange(2, 2, sheetLastRow - 1, 1).getValues();
+  let lastRow = 0;
+  let count = 0;
+  for (let i = 0; i < keyValues.length; i++) {
+    if (String(keyValues[i][0] || '').trim() === kunciUnik) {
+      lastRow = i + 2;
+      count++;
+    }
+  }
+  return { lastRow: lastRow, count: count };
+}
+
+function isSameSubmission_(jalur, headers, existingRowValues, candidateRowValues) {
+  const cols = COMPARE_COLUMNS[jalur] || [];
+  for (let i = 0; i < cols.length; i++) {
+    const idx = headers.indexOf(cols[i]);
+    if (idx < 0) continue;
+    if (
+      normalizeCompareValue_(existingRowValues[idx]) !==
+      normalizeCompareValue_(candidateRowValues[idx])
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function normalizeCompareValue_(val) {
+  if (val === null || val === undefined || val === '') return '-';
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? String(val) : '-';
+  }
+  const s = cleanText_(val);
+  if (s === '') return '-';
+  if (/^-?\d+(\.\d+)?$/.test(s)) {
+    const num = Number(s);
+    if (Number.isFinite(num)) return String(num);
+  }
+  return s;
+}
+
+function setCellByHeader_(sheet, headers, rowNumber, headerName, value) {
+  const idx = headers.indexOf(headerName);
+  if (idx >= 0) {
+    sheet.getRange(rowNumber, idx + 1).setValue(value);
+  }
+}
+
+function buildRow_(
+  jalur,
+  r,
+  nama,
+  kelas,
+  kunciUnik,
+  sesiKe,
+  statusKonsul,
+  timestamp,
+  pdfUrl,
+  jsonUrl
+) {
   if (jalur === 'SNBP') {
     return [
       timestamp,
       kunciUnik,
+      sesiKe,
+      statusKonsul,
       nama,
       kelas,
       cleanText_(r.rumpun || '-'),
@@ -268,6 +465,8 @@ function buildSheetRow_(jalur, r, nama, kelas, kunciUnik, timestamp, pdfUrl, jso
     return [
       timestamp,
       kunciUnik,
+      sesiKe,
+      statusKonsul,
       nama,
       kelas,
       numOrDash_(r.avgTO1),
@@ -295,6 +494,8 @@ function buildSheetRow_(jalur, r, nama, kelas, kunciUnik, timestamp, pdfUrl, jso
   return [
     timestamp,
     kunciUnik,
+    sesiKe,
+    statusKonsul,
     nama,
     kelas,
     cleanText_(r.mode || 'PTN'),
@@ -318,28 +519,110 @@ function buildSummaryHtml_(jalur, r, nama, kelas, timestamp) {
   let rowsHtml = '';
   if (jalur === 'SNBP') {
     rowsHtml =
-      kvRow_('Rumpun / Status Eligible', cleanText_(r.rumpun || '-') + ' — ' + cleanText_(r.statusEligible || 'Eligible') + ' (Kurikulum)') +
+      kvRow_(
+        'Rumpun / Status Eligible',
+        cleanText_(r.rumpun || '-') +
+          ' — ' +
+          cleanText_(r.statusEligible || 'Eligible') +
+          ' (Kurikulum)'
+      ) +
       kvRow_('Peringkat Kuota (Arsip)', cleanText_(r.peringkatKuota || '-')) +
-      kvRow_('Rerata Semua Mapel / Modal 50/50', numOrDash_(r.rerataSemuaMapel) + ' / ' + numOrDash_(r.modalRapor5050)) +
+      kvRow_(
+        'Rerata Semua Mapel / Modal 50/50',
+        numOrDash_(r.rerataSemuaMapel) + ' / ' + numOrDash_(r.modalRapor5050)
+      ) +
       kvRow_('Rerata TKA Biasa (200-800)', numOrDash_(r.rerataTKABiasa)) +
       kvRow_('Detail 5 Nilai TKA', cleanText_(r.detail5TKA || '-')) +
-      kvRow_('Pilihan 1', cleanText_(r.prodi1 || '-') + ' (' + cleanText_(r.ptn1 || '-') + ') | Peluang: ' + numOrDash_(r.peluang1) + '% (' + cleanText_(r.status1 || '-') + ') | TKA Terbobot: ' + numOrDash_(r.tkaTerbobot1) + ' | ITK: ' + numOrDash_(r.itk1) + '% | Beta TKA: ' + signedOrDash_(r.betaTKA1)) +
-      kvRow_('Pilihan 2', cleanText_(r.prodi2 || '-') + ' (' + cleanText_(r.ptn2 || '-') + ') | Peluang: ' + numOrDash_(r.peluang2) + '% (' + cleanText_(r.status2 || '-') + ') | TKA Terbobot: ' + numOrDash_(r.tkaTerbobot2) + ' | ITK: ' + numOrDash_(r.itk2) + '% | Beta TKA: ' + signedOrDash_(r.betaTKA2));
+      kvRow_(
+        'Pilihan 1',
+        cleanText_(r.prodi1 || '-') +
+          ' (' +
+          cleanText_(r.ptn1 || '-') +
+          ') | Peluang: ' +
+          numOrDash_(r.peluang1) +
+          '% (' +
+          cleanText_(r.status1 || '-') +
+          ') | TKA Terbobot: ' +
+          numOrDash_(r.tkaTerbobot1) +
+          ' | ITK: ' +
+          numOrDash_(r.itk1) +
+          '% | Beta TKA: ' +
+          signedOrDash_(r.betaTKA1)
+      ) +
+      kvRow_(
+        'Pilihan 2',
+        cleanText_(r.prodi2 || '-') +
+          ' (' +
+          cleanText_(r.ptn2 || '-') +
+          ') | Peluang: ' +
+          numOrDash_(r.peluang2) +
+          '% (' +
+          cleanText_(r.status2 || '-') +
+          ') | TKA Terbobot: ' +
+          numOrDash_(r.tkaTerbobot2) +
+          ' | ITK: ' +
+          numOrDash_(r.itk2) +
+          '% | Beta TKA: ' +
+          signedOrDash_(r.betaTKA2)
+      );
   } else if (jalur === 'SNBT') {
     rowsHtml =
-      kvRow_('Rerata TO 1 / TO 2 / TO 3', numOrDash_(r.avgTO1) + ' / ' + numOrDash_(r.avgTO2) + ' / ' + numOrDash_(r.avgTO3)) +
+      kvRow_(
+        'Rerata TO 1 / TO 2 / TO 3',
+        numOrDash_(r.avgTO1) +
+          ' / ' +
+          numOrDash_(r.avgTO2) +
+          ' / ' +
+          numOrDash_(r.avgTO3)
+      ) +
       kvRow_('Proyeksi 50:30:20', numOrDash_(r.proyeksi)) +
       kvRow_('Subtes Tertinggi', cleanText_(r.subtesTertinggi || '-')) +
       kvRow_('Subtes Bottleneck', cleanText_(r.subtesBottleneck || '-')) +
-      kvRow_('Pilihan 1', cleanText_(r.prodi1 || '-') + ' (' + cleanText_(r.ptn1 || '-') + ') | Peluang: ' + numOrDash_(r.peluang1) + '% (' + cleanText_(r.status1 || '-') + ')') +
-      kvRow_('Pilihan 2', cleanText_(r.prodi2 || '-') + ' (' + cleanText_(r.ptn2 || '-') + ') | Peluang: ' + numOrDash_(r.peluang2) + '% (' + cleanText_(r.status2 || '-') + ')');
+      kvRow_(
+        'Pilihan 1',
+        cleanText_(r.prodi1 || '-') +
+          ' (' +
+          cleanText_(r.ptn1 || '-') +
+          ') | Peluang: ' +
+          numOrDash_(r.peluang1) +
+          '% (' +
+          cleanText_(r.status1 || '-') +
+          ')'
+      ) +
+      kvRow_(
+        'Pilihan 2',
+        cleanText_(r.prodi2 || '-') +
+          ' (' +
+          cleanText_(r.ptn2 || '-') +
+          ') | Peluang: ' +
+          numOrDash_(r.peluang2) +
+          '% (' +
+          cleanText_(r.status2 || '-') +
+          ')'
+      );
   } else {
     rowsHtml =
       kvRow_('Mode Seleksi', cleanText_(r.mode || 'PTN')) +
       kvRow_('Skor Akademik / SKD', numOrDash_(r.skorAkademik)) +
       kvRow_('Bonus Prestasi/Tahfidz/Portofolio', cleanText_(r.bonus || '-')) +
-      kvRow_('Target Pilihan 1', cleanText_(r.target1 || '-') + ' | Peluang: ' + numOrDash_(r.peluang1) + '% (' + cleanText_(r.status1 || '-') + ')') +
-      kvRow_('Target Pilihan 2', cleanText_(r.target2 || '-') + ' | Peluang: ' + numOrDash_(r.peluang2) + '% (' + cleanText_(r.status2 || '-') + ')');
+      kvRow_(
+        'Target Pilihan 1',
+        cleanText_(r.target1 || '-') +
+          ' | Peluang: ' +
+          numOrDash_(r.peluang1) +
+          '% (' +
+          cleanText_(r.status1 || '-') +
+          ')'
+      ) +
+      kvRow_(
+        'Target Pilihan 2',
+        cleanText_(r.target2 || '-') +
+          ' | Peluang: ' +
+          numOrDash_(r.peluang2) +
+          '% (' +
+          cleanText_(r.status2 || '-') +
+          ')'
+      );
   }
 
   return (
@@ -359,10 +642,13 @@ function buildSummaryHtml_(jalur, r, nama, kelas, timestamp) {
     '<h1>SMA MUHAMMADIYAH 18 JAKARTA</h1>' +
     '<p><strong>TIM-PTN</strong> &bull; School of Champion &bull; Jl. Panjang No. 19, Cipulir, Kebayoran Lama, Jakarta Selatan</p>' +
     '</div>' +
-    '<div class="title">Arsip Ringkas Pemetaan ' + escapeHtml_(jalur) + ' 2027</div>' +
+    '<div class="title">Arsip Final Pemetaan ' +
+    escapeHtml_(jalur) +
+    ' 2027</div>' +
     '<table>' +
     kvRow_('Nama Siswa', nama) +
     kvRow_('Kelas', kelas) +
+    kvRow_('Status Konsultasi', 'Final') +
     kvRow_('Waktu Arsip', timestamp + ' WIB') +
     rowsHtml +
     kvRow_('Catatan BK', cleanText_(r.catatanBK || '-')) +
@@ -374,7 +660,13 @@ function buildSummaryHtml_(jalur, r, nama, kelas, timestamp) {
 }
 
 function kvRow_(label, value) {
-  return '<tr><th>' + escapeHtml_(label) + '</th><td>' + escapeHtml_(String(value)) + '</td></tr>';
+  return (
+    '<tr><th>' +
+    escapeHtml_(label) +
+    '</th><td>' +
+    escapeHtml_(String(value)) +
+    '</td></tr>'
+  );
 }
 
 function escapeHtml_(str) {
@@ -387,14 +679,18 @@ function escapeHtml_(str) {
 }
 
 function cleanText_(val) {
-  return String(val == null ? '' : val).replace(/\s+/g, ' ').trim();
+  return String(val == null ? '' : val)
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function sanitizeFile_(val) {
-  return cleanText_(val)
-    .replace(/[^a-zA-Z0-9_-]+/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_|_$/g, '') || 'DATA';
+  return (
+    cleanText_(val)
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '') || 'DATA'
+  );
 }
 
 function numOrDash_(val) {
@@ -428,14 +724,16 @@ function getOrCreateSheet_(ss, sheetName, headers) {
   if (!sheet) {
     sheet = ss.insertSheet(sheetName);
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length)
+    sheet
+      .getRange(1, 1, 1, headers.length)
       .setBackground('#0F294A')
       .setFontColor('#FFFFFF')
       .setFontWeight('bold');
     sheet.setFrozenRows(1);
   } else if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length)
+    sheet
+      .getRange(1, 1, 1, headers.length)
       .setBackground('#0F294A')
       .setFontColor('#FFFFFF')
       .setFontWeight('bold');

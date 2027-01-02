@@ -1842,17 +1842,20 @@ export default function ModulSNBPPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-            <button
-              type="button"
-              onClick={handleProceedToReport}
-              className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span>Buka Laporan Pemetaan SNBP (2 Hal. A4)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <ArchiveButton jalur="SNBP" buildPayload={buildArchivePayload} />
-          </div>
+          <ArchiveButton
+            jalur="SNBP"
+            buildPayload={buildArchivePayload}
+            trailingAction={
+              <button
+                type="button"
+                onClick={handleProceedToReport}
+                className="w-full py-3 px-5 bg-[#0F294A] hover:bg-[#1E4E8C] text-white text-[13.5px] font-semibold rounded-lg transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>Buka Laporan Pemetaan SNBP (2 Hal. A4)</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            }
+          />
         </section>
 
         <p className="text-[11.5px] text-[#334155] text-center">

@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 
 type JalurArsip = "SNBP" | "SNBT" | "Mandiri";
+type ArchiveMode = "SHEET" | "DRIVE";
 
 interface ArchiveRequestBody {
+  mode?: string;
   jalur?: string;
   ringkasan?: Record<string, unknown>;
   rawData?: Record<string, unknown>;
 }
 
 const VALID_JALUR: readonly JalurArsip[] = ["SNBP", "SNBT", "Mandiri"];
+const VALID_MODES: readonly ArchiveMode[] = ["SHEET", "DRIVE"];
 
 export async function POST(req: Request) {
   const appsScriptUrl = (process.env.APPS_SCRIPT_URL || "").trim();
@@ -21,7 +24,7 @@ export async function POST(req: Request) {
         error:
           "Konfigurasi arsip server belum diisi. Atur APPS_SCRIPT_URL dan ARCHIVE_SECRET_TOKEN pada environment server (.env.local atau Vercel).",
       },
-      { status: 500 }
+      { status: 503 }
     );
   }
 
@@ -34,6 +37,20 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
+
+  const modeRaw =
+    body.mode === undefined ||
+    body.mode === null ||
+    String(body.mode).trim() === ""
+      ? "SHEET"
+      : String(body.mode).trim().toUpperCase();
+  if (!VALID_MODES.includes(modeRaw as ArchiveMode)) {
+    return NextResponse.json(
+      { ok: false, error: "Mode arsip harus SHEET atau DRIVE." },
+      { status: 400 }
+    );
+  }
+  const mode = modeRaw as ArchiveMode;
 
   const jalur = String(body.jalur || "").trim() as JalurArsip;
   if (!VALID_JALUR.includes(jalur)) {
@@ -58,6 +75,7 @@ export async function POST(req: Request) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         token: secretToken,
+        mode,
         jalur,
         ringkasan,
         rawData: body.rawData || {},
@@ -87,7 +105,9 @@ export async function POST(req: Request) {
           ok: false,
           error:
             String(parsed.error || "") ||
-            "Gagal menyimpan arsip ke Google Sheets & Drive.",
+            (mode === "DRIVE"
+              ? "Gagal menyimpan arsip Final ke Google Drive & Sheets."
+              : "Gagal menyimpan riwayat konsultasi ke Google Sheet."),
         },
         { status: 502 }
       );
